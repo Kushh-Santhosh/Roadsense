@@ -1,0 +1,57 @@
+{
+  "brand": {
+    "name": "RoadSense",
+    "tagline": "Know the road before it surprises you.",
+    "demoWorkspace": "Demo city workspace: not an official government system",
+    "prototypeHelmet": "Prototype hardware: in development"
+  },
+  "nav": {
+    "map": "Map",
+    "ride": "Ride",
+    "report": "Report",
+    "alerts": "Alerts",
+    "me": "Me",
+    "route": "Route",
+    "devices": "Devices",
+    "settings": "Settings",
+    "myReports": "My reports",
+    "cityScorecard": "City scorecard",
+    "helmet": "Helmet module"
+  },
+  "gov": {
+    "overview": "Overview",
+    "queue": "Report queue",
+    "map": "Jurisdiction map",
+    "workOrders": "Work orders",
+    "field": "Field jobs",
+    "analytics": "Analytics",
+    "team": "Team",
+    "profile": "Profile",
+    "settings": "SLA settings",
+    "admin": "Platform admin"
+  },
+  "auth": {
+    "signInTitle": "Sign in to RoadSense",
+    "signInSubtitle": "Community road-hazard alerts for Bengaluru riders.",
+    "continueGoogle": "Continue with Google",
+    "emailCode": "Email me a 6-digit code",
+    "emailPlaceholder": "you@example.com",
+    "sendCode": "Send code",
+    "enterCode": "Enter the 6-digit code sent to",
+    "verifyCode": "Verify and continue",
+    "resendIn": "Resend in {seconds}s",
+    "resendNow": "Resend code",
+    "tryDemo": "Try the demo",
+    "installApp": "Install app",
+    "iosInstallHint": "On iPhone: tap Share, then Add to Home Screen."
+  },
+  "common": {
+    "loading": "Loading",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "language": "Language",
+    "demoBadge": "Demo",
+    "signOut": "Sign out"
+  }
+}

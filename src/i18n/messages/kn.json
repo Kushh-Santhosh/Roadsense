@@ -1,0 +1,57 @@
+{
+  "brand": {
+    "name": "RoadSense",
+    "tagline": "ಮುಂದಿನ ರಸ್ತೆಯ ಅಪಾಯವನ್ನು ಮೊದಲೇ ತಿಳಿಯಿರಿ.",
+    "demoWorkspace": "ಪ್ರಾಯೋಗಿಕ ನಗರ ಕಾರ್ಯಕ್ಷೇತ್ರ: ಇದು ಅಧಿಕೃತ ಸರ್ಕಾರಿ ವ್ಯವಸ್ಥೆಯಲ್ಲ",
+    "prototypeHelmet": "ಮಾದರಿ ಹಾರ್ಡ್‌ವೇರ್: ಅಭಿವೃದ್ಧಿ ಹಂತದಲ್ಲಿದೆ"
+  },
+  "nav": {
+    "map": "ನಕ್ಷೆ",
+    "ride": "ರೈಡ್",
+    "report": "ವರದಿ",
+    "alerts": "ಎಚ್ಚರಿಕೆ",
+    "me": "ನಾನು",
+    "route": "ಮಾರ್ಗ",
+    "devices": "ಸಾಧನಗಳು",
+    "settings": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+    "myReports": "ನನ್ನ ವರದಿಗಳು",
+    "cityScorecard": "ನಗರ ಅಂಕಪಟ್ಟಿ",
+    "helmet": "ಹೆಲ್ಮೆಟ್ ಸಾಧನ"
+  },
+  "gov": {
+    "overview": "ಸಾರಾಂಶ",
+    "queue": "ವರದಿ ಸರತಿ",
+    "map": "ವ್ಯಾಪ್ತಿ ನಕ್ಷೆ",
+    "workOrders": "ಕೆಲಸದ ಆದೇಶಗಳು",
+    "field": "ಕ್ಷೇತ್ರ ಕಾರ್ಯ",
+    "analytics": "ವಿಶ್ಲೇಷಣೆ",
+    "team": "ತಂಡ",
+    "profile": "ಪ್ರೊಫೈಲ್",
+    "settings": "SLA ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+    "admin": "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಆಡ್ಮಿನ್"
+  },
+  "auth": {
+    "signInTitle": "RoadSense ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ",
+    "signInSubtitle": "ಬೆಂಗಳೂರು ಸವಾರರಿಗಾಗಿ ಸಮುದಾಯ ರಸ್ತೆ-ಅಪಾಯ ಎಚ್ಚರಿಕೆಗಳು.",
+    "continueGoogle": "Google ಮೂಲಕ ಮುಂದುವರಿಯಿರಿ",
+    "emailCode": "ಇಮೇಲ್ ಮೂಲಕ 6-ಅಂಕಿಯ ಕೋಡ್ ಪಡೆಯಿರಿ",
+    "emailPlaceholder": "you@example.com",
+    "sendCode": "ಕೋಡ್ ಕಳುಹಿಸಿ",
+    "enterCode": "ಕಳುಹಿಸಲಾದ 6-ಅಂಕಿಯ ಕೋಡ್ ನಮೂದಿಸಿ",
+    "verifyCode": "ದೃಢೀಕರಿಸಿ ಮತ್ತು ಮುಂದುವರಿಯಿರಿ",
+    "resendIn": "{seconds} ಸೆಕೆಂಡುಗಳಲ್ಲಿ ಮತ್ತೆ ಕಳುಹಿಸಿ",
+    "resendNow": "ಕೋಡ್ ಮತ್ತೆ ಕಳುಹಿಸಿ",
+    "tryDemo": "ಡೆಮೊ ಪ್ರಯತ್ನಿಸಿ",
+    "installApp": "ಆ್ಯಪ್ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ",
+    "iosInstallHint": "iPhone ನಲ್ಲಿ: Share ಒತ್ತಿ, ನಂತರ Add to Home Screen ಆಯ್ಕೆಮಾಡಿ."
+  },
+  "common": {
+    "loading": "ಲೋಡ್ ಆಗುತ್ತಿದೆ",
+    "themeLight": "ಬೆಳಕು",
+    "themeDark": "ಕತ್ತಲೆ",
+    "themeSystem": "ಸಿಸ್ಟಮ್",
+    "language": "ಭಾಷೆ",
+    "demoBadge": "ಡೆಮೊ",
+    "signOut": "ಸೈನ್ ಔಟ್"
+  }
+}
