@@ -7,10 +7,25 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies & Build
 node_modules
+.next
+out
 dist
 dist-ssr
 *.local
+
+# Testing & Reports
+playwright-report/
+test-results/
+coverage/
+
+# Deployment & Local Infra
+.vercel
+supabase/.temp
+
+# Knowledge graph
+graphify-out/
 
 # Editor directories and files
 .vscode/*
@@ -27,4 +42,3 @@ dist-ssr
 .env
 .env.local
 .env.production
-
