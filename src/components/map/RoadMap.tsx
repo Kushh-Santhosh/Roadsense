@@ -87,6 +87,7 @@ export function RoadMap({
   const { resolvedTheme } = useTheme();
   const mapRef = useRef<MapRef | null>(null);
   const [currentZoom, setCurrentZoom] = useState(zoom);
+  const [nowMs] = useState(() => Date.now());
 
   useEffect(() => {
     const map = mapRef.current?.getMap();
@@ -310,6 +311,10 @@ export function RoadMap({
                 severity={item.hazard.severity}
                 status={item.hazard.trust_status}
                 selected={selectedHazardId === item.hazard.id}
+                isFresh={
+                  nowMs - new Date(item.hazard.last_confirmed_at).getTime() <
+                  2 * 60 * 60 * 1000
+                }
                 onClick={() => onSelectHazard?.(item.hazard)}
                 ariaLabel={`${HAZARD_CATEGORIES[item.hazard.category]?.label ?? item.hazard.category} at ${item.hazard.landmark || item.hazard.address}`}
               />

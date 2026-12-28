@@ -1,36 +1,50 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Compass,
   Flag,
   Layers,
   LocateFixed,
+  Navigation,
   Search,
-  SlidersHorizontal,
   X,
 } from 'lucide-react';
 import { Drawer } from 'vaul';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createClient } from '@/lib/supabase/client';
-import { BENGALURU_CENTER, getGeocoder, type LatLng, type Place } from '@/lib/geo';
+import { BENGALURU_CENTER, getGeocoder, haversineDistanceM, type LatLng, type Place } from '@/lib/geo';
 import type { MapBounds } from '@/components/map/RoadMap';
 import { HazardDetailPanel } from '@/components/map/HazardDetailPanel';
-import type { MapHazard } from '@/types/roadsense';
+import { CategoryGlyph } from '@/components/map/HazardPin';
+import { SPRING_SNAPPY } from '@/components/ui/MotionPrimitives';
+import {
+  formatRelativeTime,
+  HAZARD_CATEGORIES,
+  SEVERITY_HEX,
+  type MapHazard,
+} from '@/types/roadsense';
 
-const RoadMap = dynamic(
-  () => import('@/components/map/RoadMap').then((m) => m.RoadMap),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-full w-full items-center justify-center bg-[var(--rs-surface-muted)] text-sm text-[var(--rs-text-muted)]">
-        Loading Bengaluru map…
-      </div>
-    ),
-  },
-);
+const RoadMap = dynamic(() => import('@/components/map/RoadMap').then((m) => m.RoadMap), {
+  ssr: false,
+  loading: () => <div className="h-full w-full rs-skeleton" />,
+});
+
+type QuickFilter = 'all' | 'critical' | 'pothole' | 'waterlogged_road' | 'open_drain' | 'fresh';
+
+const QUICK_FILTERS: Array<{ id: QuickFilter; label: string }> = [
+  { id: 'all', label: 'All' },
+  { id: 'critical', label: 'Critical' },
+  { id: 'pothole', label: 'Potholes' },
+  { id: 'waterlogged_road', label: 'Waterlogged' },
+  { id: 'open_drain', label: 'Open drain' },
+  { id: 'fresh', label: 'Fresh' },
+];
+
+const SNAP_POINTS: Array<number | string> = [0.2, 0.5, 0.9];
 
 export default function RiderMapPage() {
   const queryClient = useQueryClient();
@@ -43,15 +57,22 @@ export default function RiderMapPage() {
   });
   const [userLocation, setUserLocation] = useState<LatLng | null>(null);
   const [selectedHazard, setSelectedHazard] = useState<MapHazard | null>(null);
-  const [showFilters, setShowFilters] = useState(false);
-  const [severityFilter, setSeverityFilter] = useState<'all' | 'critical' | 'high' | 'moderate'>('all');
+  const [quickFilter, setQuickFilter] = useState<QuickFilter>('all');
+  const [showLayers, setShowLayers] = useState(false);
   const [styleVariant, setStyleVariant] = useState<'auto' | 'light' | 'dark' | 'clean'>('auto');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<Place[]>([]);
   const [searching, setSearching] = useState(false);
+  const [snap, setSnap] = useState<number | string | null>(0.2);
 
   const { data: hazards = [] } = useQuery<MapHazard[]>({
-    queryKey: ['hazards-in-view', bounds.minLng.toFixed(2), bounds.minLat.toFixed(2), bounds.maxLng.toFixed(2), bounds.maxLat.toFixed(2)],
+    queryKey: [
+      'hazards-in-view',
+      bounds.minLng.toFixed(2),
+      bounds.minLat.toFixed(2),
+      bounds.maxLng.toFixed(2),
+      bounds.maxLat.toFixed(2),
+    ],
     queryFn: async () => {
       const supabase = createClient();
       const { data, error } = await supabase.rpc('hazards_in_view', {
@@ -66,30 +87,21 @@ export default function RiderMapPage() {
     },
   });
 
-  // Realtime hazard updates
   useEffect(() => {
     const supabase = createClient();
     const channel = supabase
       .channel('public:hazards-live')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'hazards' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['hazards-in-view'] });
-        },
-      )
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'hazards' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['hazards-in-view'] });
+      })
       .subscribe();
-
     return () => {
       supabase.removeChannel(channel);
     };
   }, [queryClient]);
 
-  // Debounced geocoder search
   useEffect(() => {
-    if (searchQuery.trim().length < 2) {
-      return;
-    }
+    if (searchQuery.trim().length < 2) return;
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
       setSearching(true);
@@ -104,16 +116,39 @@ export default function RiderMapPage() {
       } finally {
         setSearching(false);
       }
-    }, 350);
-
+    }, 320);
     return () => {
       controller.abort();
       window.clearTimeout(timer);
     };
   }, [searchQuery, userLocation, center]);
 
-  const filteredHazards =
-    severityFilter === 'all' ? hazards : hazards.filter((h) => h.severity === severityFilter);
+  const filteredHazards = useMemo(() => {
+    const twoHoursMs = 2 * 60 * 60 * 1000;
+    const now = new Date().getTime();
+    return hazards.filter((h) => {
+      if (quickFilter === 'critical') return h.severity === 'critical';
+      if (quickFilter === 'pothole') return h.category === 'pothole';
+      if (quickFilter === 'waterlogged_road') return h.category === 'waterlogged_road';
+      if (quickFilter === 'open_drain') return h.category === 'open_drain';
+      if (quickFilter === 'fresh') return now - new Date(h.last_confirmed_at).getTime() < twoHoursMs;
+      return true;
+    });
+  }, [hazards, quickFilter]);
+
+  const criticalCount = filteredHazards.filter((h) => h.severity === 'critical').length;
+
+  const sortedNearby = useMemo(() => {
+    const origin = userLocation ?? center;
+    return filteredHazards
+      .slice()
+      .sort(
+        (a, b) =>
+          haversineDistanceM(origin, { lat: a.lat, lng: a.lng }) -
+          haversineDistanceM(origin, { lat: b.lat, lng: b.lng }),
+      )
+      .slice(0, 12);
+  }, [filteredHazards, userLocation, center]);
 
   const handleRecenter = useCallback(() => {
     if (!navigator.geolocation) {
@@ -126,33 +161,174 @@ export default function RiderMapPage() {
         setUserLocation(next);
         setCenter(next);
       },
-      () => {
-        setCenter(BENGALURU_CENTER);
-      },
+      () => setCenter(BENGALURU_CENTER),
       { enableHighAccuracy: true, timeout: 6000 },
     );
   }, []);
 
+  const openHazard = (h: MapHazard) => {
+    setSelectedHazard(h);
+    setCenter({ lat: h.lat, lng: h.lng });
+    setSnap(0.5);
+  };
+
+  const renderNearbyList = () => (
+    <div className="space-y-1">
+      {sortedNearby.length === 0 ? (
+        <p className="py-6 text-center text-sm text-[var(--rs-text-muted)]">
+          No hazards match this filter in view.
+        </p>
+      ) : (
+        sortedNearby.map((h) => {
+          const distM = Math.round(
+            haversineDistanceM(userLocation ?? center, { lat: h.lat, lng: h.lng }),
+          );
+          const color = SEVERITY_HEX[h.severity];
+          return (
+            <button
+              key={h.id}
+              type="button"
+              onClick={() => openHazard(h)}
+              className="rs-pressable flex w-full items-center gap-3 rounded-2xl px-2.5 py-2.5 text-left hover:bg-[var(--rs-surface-muted)]/80"
+            >
+              <span
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
+                style={{ backgroundColor: color }}
+              >
+                <svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true">
+                  <CategoryGlyph category={h.category} />
+                </svg>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold text-[var(--rs-text)]">
+                  {HAZARD_CATEGORIES[h.category]?.label ?? h.category}
+                </span>
+                <span className="block truncate text-xs text-[var(--rs-text-muted)]">
+                  {h.landmark || h.address}
+                </span>
+              </span>
+              <span className="shrink-0 text-right">
+                <span className="block font-mono text-xs font-semibold tabular-nums text-[var(--rs-text)]">
+                  {distM < 1000 ? `${distM} m` : `${(distM / 1000).toFixed(1)} km`}
+                </span>
+                <span className="block font-mono text-[10px] text-[var(--rs-text-muted)]">
+                  {formatRelativeTime(h.last_confirmed_at)}
+                </span>
+              </span>
+            </button>
+          );
+        })
+      )}
+    </div>
+  );
+
   return (
-    <div className="relative h-[calc(100dvh-72px)] md:h-dvh w-full overflow-hidden">
+    <div className="relative h-dvh w-full overflow-hidden">
+      {/* Full-bleed edge-to-edge vector map */}
       <RoadMap
         center={center}
-        zoom={12}
+        zoom={12.4}
         styleVariant={styleVariant}
         hazards={filteredHazards}
         selectedHazardId={selectedHazard?.id ?? null}
         userLocation={userLocation}
         onBoundsChange={(b) => setBounds(b)}
-        onSelectHazard={(h) => setSelectedHazard(h)}
-        onMapClick={() => setSelectedHazard(null)}
+        onSelectHazard={openHazard}
+        onMapClick={() => {
+          setSelectedHazard(null);
+          setShowLayers(false);
+        }}
         className="h-full w-full"
       />
 
-      {/* Floating top search bar */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 p-3 sm:p-4">
-        <div className="pointer-events-auto flex max-w-md flex-col gap-2">
-          <div className="flex items-center gap-2 rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)]/95 px-3 shadow-[var(--rs-shadow-float)] backdrop-blur-md">
+      {/* PHONE floating top search pill + scrollable quick filter chips */}
+      <div className="md:hidden pointer-events-none absolute inset-x-0 top-0 z-20 pt-safe px-3 space-y-2">
+        <div className="pointer-events-auto relative">
+          <div className="flex items-center gap-2 rounded-full rs-material px-3.5 shadow-[var(--rs-shadow-pill)]">
             <Search className="h-4 w-4 shrink-0 text-[var(--rs-text-muted)]" aria-hidden="true" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => {
+                const next = e.target.value;
+                setSearchQuery(next);
+                if (next.trim().length < 2) setSearchResults([]);
+              }}
+              placeholder="Search Bengaluru"
+              aria-label="Search Bengaluru places"
+              className="min-h-12 min-w-0 flex-1 bg-transparent text-base text-[var(--rs-text)] placeholder:text-[var(--rs-text-muted)] focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSearchResults([]);
+                }}
+                className="rs-pressable p-1.5 text-[var(--rs-text-muted)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          {(searching || searchResults.length > 0) && (
+            <div className="mt-1.5 overflow-hidden rounded-2xl rs-material shadow-[var(--rs-shadow-float)]">
+              {searching && (
+                <p className="px-4 py-3 text-xs text-[var(--rs-text-muted)]">Searching…</p>
+              )}
+              <ul className="max-h-56 overflow-y-auto divide-y divide-[var(--rs-border)]">
+                {searchResults.map((p) => (
+                  <li key={p.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCenter(p.location);
+                        setSearchQuery(p.name);
+                        setSearchResults([]);
+                      }}
+                      className="flex w-full flex-col items-start px-4 py-3 text-left"
+                    >
+                      <span className="text-sm font-semibold text-[var(--rs-text)]">{p.name}</span>
+                      <span className="line-clamp-1 text-xs text-[var(--rs-text-muted)]">
+                        {p.address}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        {/* Scrollable Apple Maps-style category chips */}
+        <div className="pointer-events-auto flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          {QUICK_FILTERS.map((f) => {
+            const active = quickFilter === f.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setQuickFilter(f.id)}
+                className={`rs-pressable relative shrink-0 min-h-9 rounded-full px-3.5 text-xs font-semibold shadow-[var(--rs-shadow-pill)] ${
+                  active
+                    ? 'bg-[var(--rs-navy)] text-white dark:bg-[#F8FAFC] dark:text-[#111D2B]'
+                    : 'rs-material text-[var(--rs-text)]'
+                }`}
+              >
+                {f.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* DESKTOP / TABLET floating Apple Maps frosted left panel */}
+      <aside className="hidden md:flex absolute left-4 top-4 bottom-4 z-20 w-[372px] max-w-[calc(100%-2rem)] flex-col overflow-hidden rounded-3xl rs-material shadow-[var(--rs-shadow-float)]">
+        <div className="p-4 space-y-3 border-b border-[var(--rs-border)]">
+          <div className="flex items-center gap-2 rounded-full bg-[var(--rs-surface)]/90 px-3.5 border border-[var(--rs-border)]">
+            <Search className="h-4 w-4 shrink-0 text-[var(--rs-text-muted)]" />
             <input
               type="search"
               value={searchQuery}
@@ -163,7 +339,7 @@ export default function RiderMapPage() {
               }}
               placeholder="Search Bengaluru places"
               aria-label="Search Bengaluru places"
-              className="min-h-12 min-w-0 flex-1 bg-transparent text-sm text-[var(--rs-text)] placeholder:text-[var(--rs-text-muted)] focus:outline-none"
+              className="min-h-11 min-w-0 flex-1 bg-transparent text-sm text-[var(--rs-text)] placeholder:text-[var(--rs-text-muted)] focus:outline-none"
             />
             {searchQuery && (
               <button
@@ -173,157 +349,219 @@ export default function RiderMapPage() {
                   setSearchQuery('');
                   setSearchResults([]);
                 }}
-                className="p-1.5 text-[var(--rs-text-muted)] hover:text-[var(--rs-text)]"
+                className="p-1 text-[var(--rs-text-muted)]"
               >
                 <X className="h-4 w-4" />
               </button>
             )}
-            <button
-              type="button"
-              aria-label="Filter hazards"
-              onClick={() => setShowFilters((v) => !v)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--rs-surface-muted)] text-[var(--rs-text)]"
-            >
-              <SlidersHorizontal className="h-4 w-4" />
-            </button>
           </div>
 
-          {searching && (
-            <div className="rounded-xl border border-[var(--rs-border)] bg-[var(--rs-surface)] px-3 py-2 text-xs text-[var(--rs-text-muted)] shadow-sm">
-              Searching…
-            </div>
-          )}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            {QUICK_FILTERS.map((f) => {
+              const active = quickFilter === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setQuickFilter(f.id)}
+                  className={`rs-pressable relative shrink-0 min-h-8 rounded-full px-3 text-xs font-semibold ${
+                    active
+                      ? 'bg-[var(--rs-navy)] text-white dark:bg-[#F8FAFC] dark:text-[#111D2B]'
+                      : 'bg-[var(--rs-surface-muted)] text-[var(--rs-text-muted)] hover:text-[var(--rs-text)]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="desktop-map-filter-pill"
+                      transition={SPRING_SNAPPY}
+                      className="sr-only"
+                    />
+                  )}
+                  {f.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-          {searchResults.length > 0 && (
-            <ul className="max-h-64 overflow-y-auto rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] shadow-[var(--rs-shadow-float)] divide-y divide-[var(--rs-border)]">
-              {searchResults.map((place) => (
-                <li key={place.id}>
+        <div className="flex-1 overflow-y-auto p-4">
+          {searchResults.length > 0 ? (
+            <ul className="divide-y divide-[var(--rs-border)]">
+              {searchResults.map((p) => (
+                <li key={p.id}>
                   <button
                     type="button"
                     onClick={() => {
-                      setCenter(place.location);
-                      setSearchQuery(place.name);
+                      setCenter(p.location);
+                      setSearchQuery(p.name);
                       setSearchResults([]);
                     }}
-                    className="flex w-full flex-col items-start px-4 py-2.5 text-left hover:bg-[var(--rs-surface-muted)]"
+                    className="flex w-full flex-col items-start py-2.5 text-left hover:bg-[var(--rs-surface-muted)]/60 rounded-xl px-2"
                   >
-                    <span className="text-sm font-semibold text-[var(--rs-text)]">{place.name}</span>
-                    <span className="line-clamp-1 text-xs text-[var(--rs-text-muted)]">
-                      {place.address}
-                    </span>
+                    <span className="text-sm font-semibold">{p.name}</span>
+                    <span className="line-clamp-1 text-xs text-[var(--rs-text-muted)]">{p.address}</span>
                   </button>
                 </li>
               ))}
             </ul>
-          )}
-
-          {showFilters && (
-            <div className="rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] p-3.5 shadow-[var(--rs-shadow-float)] space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[var(--rs-text)]">Severity filter</span>
-                <span className="font-mono text-[11px] text-[var(--rs-text-muted)]">
-                  {filteredHazards.length} shown
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {(['all', 'critical', 'high', 'moderate'] as const).map((sev) => (
-                  <button
-                    key={sev}
-                    type="button"
-                    onClick={() => setSeverityFilter(sev)}
-                    className={`min-h-9 rounded-full border px-3 text-xs font-semibold capitalize ${
-                      severityFilter === sev
-                        ? 'border-[var(--rs-orange)] bg-[var(--rs-orange)] text-[#142536]'
-                        : 'border-[var(--rs-border)] bg-[var(--rs-surface-muted)] text-[var(--rs-text-muted)]'
-                    }`}
-                  >
-                    {sev}
-                  </button>
-                ))}
-              </div>
-              <div className="flex items-center gap-2 pt-1 border-t border-[var(--rs-border)]">
-                <Layers className="h-3.5 w-3.5 text-[var(--rs-text-muted)]" />
-                {(['auto', 'light', 'dark', 'clean'] as const).map((v) => (
-                  <button
-                    key={v}
-                    type="button"
-                    onClick={() => setStyleVariant(v)}
-                    className={`rounded-lg px-2 py-1 text-xs font-medium capitalize ${
-                      styleVariant === v
-                        ? 'bg-[var(--rs-navy)] text-white'
-                        : 'text-[var(--rs-text-muted)] hover:bg-[var(--rs-surface-muted)]'
-                    }`}
-                  >
-                    {v}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Floating right-side controls (lifted above OSM attribution) */}
-      <div className="absolute right-3 bottom-10 z-20 flex flex-col items-end gap-2.5 sm:right-4">
-        <Link
-          href="/app/route"
-          aria-label="Directions and smoother route"
-          className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--rs-border)] bg-[var(--rs-surface)] text-[var(--rs-text)] shadow-[var(--rs-shadow-float)] hover:bg-[var(--rs-surface-muted)]"
-        >
-          <Compass className="h-5 w-5" />
-        </Link>
-        <button
-          type="button"
-          onClick={handleRecenter}
-          aria-label="Center on my location"
-          className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--rs-border)] bg-[var(--rs-surface)] text-[var(--rs-text)] shadow-[var(--rs-shadow-float)] hover:bg-[var(--rs-surface-muted)]"
-        >
-          <LocateFixed className="h-5 w-5" />
-        </button>
-        <Link
-          href="/app/report"
-          className="md:hidden inline-flex min-h-13 items-center gap-2 rounded-full bg-[var(--rs-orange)] px-5 text-sm font-bold text-[#142536] shadow-[var(--rs-shadow-float)] hover:bg-[var(--rs-orange-hover)]"
-        >
-          <Flag className="h-4 w-4" aria-hidden="true" />
-          <span>Report</span>
-        </Link>
-      </div>
-
-      {/* Desktop / tablet left detail panel */}
-      {selectedHazard && (
-        <aside className="hidden md:block absolute left-4 bottom-4 top-20 z-20 w-[360px] max-w-[calc(100%-2rem)] overflow-y-auto rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] p-5 shadow-[var(--rs-shadow-float)]">
-          <HazardDetailPanel
-            hazard={selectedHazard}
-            userLocation={userLocation}
-            onClose={() => setSelectedHazard(null)}
-            onUpdated={() => queryClient.invalidateQueries({ queryKey: ['hazards-in-view'] })}
-          />
-        </aside>
-      )}
-
-      {/* Phone Vaul draggable bottom sheet */}
-      <div className="md:hidden">
-        <Drawer.Root
-          open={selectedHazard !== null}
-          onOpenChange={(open) => {
-            if (!open) setSelectedHazard(null);
-          }}
-        >
-          <Drawer.Portal>
-            <Drawer.Overlay className="fixed inset-0 z-40 bg-black/30" />
-            <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 flex max-h-[82dvh] flex-col rounded-t-3xl border-t border-[var(--rs-border)] bg-[var(--rs-surface)] shadow-[var(--rs-shadow-sheet)]">
-              <div className="mx-auto mt-3 mb-2 h-1.5 w-12 rounded-full bg-[var(--rs-border)]" />
-              <Drawer.Title className="sr-only">Hazard details</Drawer.Title>
-              <div className="overflow-y-auto px-5 pb-8 pt-2">
-                {selectedHazard && (
+          ) : (
+            <AnimatePresence mode="wait">
+              {selectedHazard ? (
+                <motion.div
+                  key={selectedHazard.id}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 6 }}
+                  transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+                >
                   <HazardDetailPanel
                     hazard={selectedHazard}
                     userLocation={userLocation}
                     onClose={() => setSelectedHazard(null)}
+                    onUpdated={() => queryClient.invalidateQueries({ queryKey: ['hazards-in-view'] })}
+                  />
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="list"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="space-y-3"
+                >
+                  <div className="flex items-baseline justify-between">
+                    <h1 className="font-display text-lg font-bold tracking-tight">Nearby hazards</h1>
+                    <span className="font-mono text-xs tabular-nums text-[var(--rs-text-muted)]">
+                      {filteredHazards.length} in view · {criticalCount} critical
+                    </span>
+                  </div>
+                  {renderNearbyList()}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          )}
+        </div>
+      </aside>
+
+      {/* Right-side floating thumb-reach controls (above phone peek sheet) */}
+      <div className="absolute right-3 bottom-[22dvh] md:bottom-10 z-20 flex flex-col items-end gap-2.5 sm:right-4">
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setShowLayers((v) => !v)}
+            aria-label="Map style layers"
+            className="rs-pressable flex h-11 w-11 items-center justify-center rounded-full rs-material text-[var(--rs-text)] shadow-[var(--rs-shadow-pill)]"
+          >
+            <Layers className="h-[18px] w-[18px]" />
+          </button>
+          {showLayers && (
+            <div className="absolute right-13 top-0 flex items-center gap-1 rounded-full rs-material p-1 shadow-[var(--rs-shadow-float)]">
+              {(['auto', 'light', 'dark', 'clean'] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => {
+                    setStyleVariant(v);
+                    setShowLayers(false);
+                  }}
+                  className={`rs-pressable rounded-full px-2.5 py-1.5 text-xs font-semibold capitalize ${
+                    styleVariant === v
+                      ? 'bg-[var(--rs-navy)] text-white dark:bg-white dark:text-[#111D2B]'
+                      : 'text-[var(--rs-text-muted)]'
+                  }`}
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <Link
+          href="/app/route"
+          aria-label="Directions and smoother route"
+          className="rs-pressable flex h-11 w-11 items-center justify-center rounded-full rs-material text-[var(--rs-text)] shadow-[var(--rs-shadow-pill)]"
+        >
+          <Compass className="h-[18px] w-[18px]" />
+        </Link>
+
+        <button
+          type="button"
+          onClick={handleRecenter}
+          aria-label="Center on my location"
+          className="rs-pressable flex h-11 w-11 items-center justify-center rounded-full rs-material text-[var(--rs-text)] shadow-[var(--rs-shadow-pill)]"
+        >
+          <LocateFixed className="h-[18px] w-[18px]" />
+        </button>
+
+        <Link
+          href="/app/report"
+          aria-label="Report road hazard"
+          className="rs-pressable inline-flex h-13 items-center gap-2 rounded-full bg-[var(--rs-orange)] px-5 text-sm font-bold text-[#142536] shadow-[0_10px_24px_-6px_rgba(20,37,54,0.45)] hover:bg-[var(--rs-orange-hover)]"
+        >
+          <Flag className="h-4 w-4" strokeWidth={2.3} />
+          <span>Report</span>
+        </Link>
+      </div>
+
+      {/* PHONE 3-snap-point Apple Maps draggable bottom sheet (non-modal so map stays interactive!) */}
+      <div className="md:hidden">
+        <Drawer.Root
+          open
+          modal={false}
+          dismissible={false}
+          snapPoints={SNAP_POINTS}
+          activeSnapPoint={snap}
+          setActiveSnapPoint={setSnap}
+        >
+          <Drawer.Portal>
+            <Drawer.Content
+              className="fixed inset-x-0 bottom-0 z-30 flex h-full max-h-[92dvh] flex-col rounded-t-[28px] rs-material shadow-[var(--rs-shadow-sheet)] focus:outline-none"
+              aria-label="Road hazards sheet"
+            >
+              <Drawer.Title className="sr-only">Road hazards near you</Drawer.Title>
+              {/* Drag grabber */}
+              <div className="flex shrink-0 justify-center pt-2.5 pb-1.5">
+                <div className="h-1.5 w-10 rounded-full bg-[var(--rs-text-muted)]/35" />
+              </div>
+
+              {/* Sheet header (always visible in peek!) */}
+              {!selectedHazard && (
+                <div className="flex shrink-0 items-center justify-between gap-3 px-5 pb-3 border-b border-[var(--rs-border)]">
+                  <div>
+                    <p className="font-display text-lg font-bold leading-tight">
+                      {filteredHazards.length} in view
+                    </p>
+                    <p className="font-mono text-xs tabular-nums text-[var(--rs-text-muted)]">
+                      {criticalCount} critical nearby
+                    </p>
+                  </div>
+                  <Link
+                    href="/app/ride"
+                    className="rs-pressable inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--rs-navy)] px-4 text-xs font-semibold text-white dark:bg-[#F8FAFC] dark:text-[#111D2B]"
+                  >
+                    <Navigation className="h-3.5 w-3.5 text-[var(--rs-orange)]" />
+                    <span>Ride</span>
+                  </Link>
+                </div>
+              )}
+
+              {/* Scrollable content visible at half & full snap */}
+              <div className="flex-1 overflow-y-auto px-4 pt-3 pb-safe">
+                {selectedHazard ? (
+                  <HazardDetailPanel
+                    hazard={selectedHazard}
+                    userLocation={userLocation}
+                    onClose={() => {
+                      setSelectedHazard(null);
+                      setSnap(0.2);
+                    }}
                     onUpdated={() =>
                       queryClient.invalidateQueries({ queryKey: ['hazards-in-view'] })
                     }
                   />
+                ) : (
+                  renderNearbyList()
                 )}
               </div>
             </Drawer.Content>
