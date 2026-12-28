@@ -1,7 +1,14 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Geist_Mono, Noto_Sans_Kannada } from 'next/font/google';
+import { Bricolage_Grotesque, Geist, Geist_Mono, Noto_Sans_Kannada } from 'next/font/google';
 import { AppProviders } from '@/components/providers/AppProviders';
 import './globals.css';
+
+const bricolage = Bricolage_Grotesque({
+  variable: '--font-display',
+  subsets: ['latin'],
+  weight: ['500', '600', '700', '800'],
+  display: 'swap',
+});
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -46,8 +53,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#142536' },
-    { media: '(prefers-color-scheme: dark)', color: '#0A121B' },
+    { media: '(prefers-color-scheme: light)', color: '#F6F7F9' },
+    { media: '(prefers-color-scheme: dark)', color: '#080E16' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -63,7 +70,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${notoKannada.variable}`}
+      className={`${bricolage.variable} ${geistSans.variable} ${geistMono.variable} ${notoKannada.variable}`}
     >
       <body className="min-h-dvh bg-[var(--rs-bg)] text-[var(--rs-text)] antialiased">
         <AppProviders>{children}</AppProviders>

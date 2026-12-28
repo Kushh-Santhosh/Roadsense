@@ -3,72 +3,91 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  /* RoadSense Brand (derived from exact logo) */
   --rs-navy: #142536;
   --rs-navy-elevated: #1e354d;
   --rs-orange: #f28c28;
-  --rs-orange-hover: #d9781a;
+  --rs-orange-hover: #df7b18;
+  --rs-orange-ink: #b45309; /* >= 4.6:1 contrast on white for small text */
 
-  --rs-bg: #f8fafc;
+  /* Architectural Neutral Ramp — Light */
+  --rs-bg: #f6f7f9;
   --rs-surface: #ffffff;
-  --rs-surface-muted: #f1f5f9;
-  --rs-border: #e2e8f0;
-  --rs-text: #142536;
-  --rs-text-muted: #475569;
+  --rs-surface-muted: #eef1f5;
+  --rs-surface-hover: #e6ebf1;
+  --rs-border: rgba(20, 37, 54, 0.09);
+  --rs-border-strong: rgba(20, 37, 54, 0.16);
+  --rs-text: #111d2b;
+  --rs-text-secondary: #3b4b5e;
+  --rs-text-muted: #5a6a7d;
 
+  /* Apple Maps Translucent Material (for floating map overlays ONLY) */
+  --rs-material-bg: rgba(255, 255, 255, 0.84);
+  --rs-material-border: rgba(20, 37, 54, 0.08);
+
+  /* Semantic Severity (strictly separate from brand orange) */
   --rs-critical-bg: #fef2f2;
   --rs-critical-text: #b91c1c;
   --rs-critical-pin: #dc2626;
-
   --rs-high-bg: #fffbeb;
   --rs-high-text: #b45309;
   --rs-high-pin: #d97706;
-
   --rs-moderate-bg: #fefce8;
-  --rs-moderate-text: #a16207;
+  --rs-moderate-text: #854d0e;
   --rs-moderate-pin: #ca8a04;
-
-  --rs-stale-bg: #f1f5f9;
+  --rs-stale-bg: #eef1f5;
   --rs-stale-text: #475569;
   --rs-stale-pin: #64748b;
-
   --rs-fixed-bg: #f0fdf4;
   --rs-fixed-text: #15803d;
   --rs-fixed-pin: #16a34a;
 
-  --rs-shadow-float: 0 4px 16px -2px rgb(20 37 54 / 0.12), 0 1px 3px rgb(20 37 54 / 0.08);
-  --rs-shadow-sheet: 0 -8px 30px -4px rgb(20 37 54 / 0.16);
+  /* Soft directional offset shadows (never zero-offset colored halos) */
+  --rs-shadow-float: 0 12px 32px -8px rgba(17, 29, 43, 0.18), 0 2px 6px rgba(17, 29, 43, 0.06);
+  --rs-shadow-pill: 0 6px 20px -4px rgba(17, 29, 43, 0.14), 0 1px 3px rgba(17, 29, 43, 0.06);
+  --rs-shadow-sheet: 0 -12px 40px -8px rgba(17, 29, 43, 0.18);
 
+  /* Emil / Apple Motion Curves */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .dark {
-  --rs-navy: #0b1520;
+  --rs-navy: #0a121b;
   --rs-navy-elevated: #142536;
   --rs-orange: #f59b42;
   --rs-orange-hover: #f28c28;
+  --rs-orange-ink: #f59b42;
 
-  --rs-bg: #0a121b;
-  --rs-surface: #111e2c;
-  --rs-surface-muted: #18293b;
-  --rs-border: #23374d;
+  /* Architectural Neutral Ramp — Dark */
+  --rs-bg: #080e16;
+  --rs-surface: #0f1926;
+  --rs-surface-muted: #162436;
+  --rs-surface-hover: #1d2e44;
+  --rs-border: rgba(241, 245, 249, 0.09);
+  --rs-border-strong: rgba(241, 245, 249, 0.16);
   --rs-text: #f1f5f9;
-  --rs-text-muted: #94a3b8;
+  --rs-text-secondary: #cbd5e1;
+  --rs-text-muted: #8fa1b5;
 
-  --rs-critical-bg: #450a0a;
+  --rs-material-bg: rgba(15, 25, 38, 0.82);
+  --rs-material-border: rgba(241, 245, 249, 0.1);
+
+  --rs-critical-bg: #3b0a0a;
   --rs-critical-text: #fca5a5;
-  --rs-high-bg: #451a03;
+  --rs-high-bg: #3b1905;
   --rs-high-text: #fcd34d;
-  --rs-moderate-bg: #422006;
+  --rs-moderate-bg: #332005;
   --rs-moderate-text: #fde047;
-  --rs-stale-bg: #1e293b;
+  --rs-stale-bg: #162436;
   --rs-stale-text: #94a3b8;
-  --rs-fixed-bg: #052e16;
+  --rs-fixed-bg: #052814;
   --rs-fixed-text: #86efac;
 
-  --rs-shadow-float: 0 8px 24px -4px rgb(0 0 0 / 0.45), 0 1px 3px rgb(0 0 0 / 0.35);
-  --rs-shadow-sheet: 0 -10px 32px -4px rgb(0 0 0 / 0.5);
+  --rs-shadow-float: 0 18px 42px -10px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --rs-shadow-pill: 0 10px 26px -6px rgba(0, 0, 0, 0.55), 0 1px 4px rgba(0, 0, 0, 0.35);
+  --rs-shadow-sheet: 0 -14px 44px -8px rgba(0, 0, 0, 0.65);
 }
 
 @theme inline {
@@ -83,28 +102,121 @@
   --color-rs-text: var(--rs-text);
   --color-rs-text-muted: var(--rs-text-muted);
 
+  --font-display: var(--font-display), var(--font-geist-sans), var(--font-kannada), system-ui, sans-serif;
   --font-sans: var(--font-geist-sans), var(--font-kannada), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
+/* Browser chrome & craft-floor theming */
 html,
 body {
   background-color: var(--rs-bg);
   color: var(--rs-text);
   font-family: var(--font-sans);
+  caret-color: var(--rs-orange);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
 }
 
+::selection {
+  background-color: rgba(242, 140, 40, 0.28);
+  color: var(--rs-text);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
+/* Subtle custom scrollbars */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Apple Maps frosted glass material — strictly for floating map overlays */
+.rs-material {
+  background-color: var(--rs-material-bg);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border: 1px solid var(--rs-material-border);
+}
+
+/* Instant pointer-down haptic-style press feedback */
+.rs-pressable {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 110ms var(--ease-out), background-color 140ms ease, opacity 140ms ease;
+}
+.rs-pressable:active {
+  transform: scale(0.965);
+}
+
+/* Safe-area spacing utilities */
+.pt-safe {
+  padding-top: max(env(safe-area-inset-top), 0.75rem);
+}
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
+}
+
+/* Skeleton shimmer */
+@keyframes rs-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.rs-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--rs-surface-muted) 25%,
+    var(--rs-surface-hover) 50%,
+    var(--rs-surface-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: rs-shimmer 1.4s ease-in-out infinite;
+}
+
+/* Focus rings from brand palette */
 :focus-visible {
   outline: 2px solid var(--rs-orange);
   outline-offset: 2px;
+}
+
+/* Prevent iOS Safari zoom on inputs by ensuring >=16px on mobile */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* MapLibre popup/attribution polish */
+.maplibregl-ctrl-attrib {
+  font-size: 10px !important;
+  background-color: var(--rs-material-bg) !important;
+  backdrop-filter: blur(12px);
+  color: var(--rs-text-muted) !important;
+  border-radius: 9999px !important;
+  padding: 2px 8px !important;
+  margin: 0 8px 6px 0 !important;
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--rs-text-secondary) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
