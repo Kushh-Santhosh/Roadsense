@@ -25,3 +25,18 @@
 | **`/app/route` Directions** | Boxed white left column cuts the map aggressively; no quick From/To swap button. | Full-bleed map with floating translucent Apple Maps route sheet, swap button, hazard-count pills, clear green **Smoother route** highlight. |
 | **`/gov/*` Government Portal** | KPI cards look generic and oversized; table rows are airy/tall with text labels instead of calm Linear-style status dots & high density; no `J`/`K` keyboard row highlight in queue; header wraps awkwardly on `390×844` phone. | **Linear / Vercel operations console**: crisp hairline metric strip (not 4 boxy cards), dense 44px rows with semantic status dots and tabular timestamps, keyboard-navigable queue (`J`/`K`/`V`), refined Kanban board, and clean slide-over inspector. |
 | **`/app/devices`, `/app/reports`, `/app/me`, `/app/settings`, `/city`, `/demo`** | Functional but flat; generic rounded cards repeated across every page; `/city` shows 12 uniform boxes. | Elevated hairline architecture, `Bricolage Grotesque` headings, consistent `44px+` touch targets, `16px` mobile inputs, spring segmented controls, polished light/dark parity. |
+
+---
+
+## After Redesign Verification Summary
+
+Visual review performed on `docs/screenshots/redesign-after/` across `390×844`, `768×1024`, and `1440×900` in light & dark modes (note: `docs/screenshots/redesign-before/` only retained `welcome-390-light.png` after the local DB container reset; comparison is against the itemized critique above).
+
+| Area | What Changed & Verified |
+|---|---|
+| **`/` Landing & Welcome** | Asymmetric `Bricolage Grotesque` + `Geist` hero with live interactive Bengaluru `<RoadMap />` inside a CSS iPhone 16 Pro frame (`PhoneMockupHero`), restrained wet-asphalt shader, alternating Ramamurthy Nagar → Koramangala editorial scroll story with real mini-UI artifacts. Axe-core: 0 critical/serious violations. |
+| **`/app` Rider Map** | Full-bleed `100dvh` edge-to-edge map, floating frosted search pill + circular 44px Alerts & Profile links on phone, scrollable quick filter chips (`All`, `Critical`, `Potholes`, `Waterlogged`, `Open drain`, `Fresh`), crafted layered pins with fresh-report pulse & cluster bubbles, floating left frosted panel on desktop/tablet. Replaced Vaul `Drawer.Root` (which leaked its portal onto desktop and hijacked `aria-hidden` across the whole app) with a non-modal, GPU-composited Motion 3-snap draggable sheet (`peek`/`half`/`full`) with keyboard-accessible handle. |
+| **`/app/route` Directions** | Full-bleed map with floating frosted Apple Maps route composer, From/To swap button, bottom results tray with green `Smoother` badge, and clean non-overlapping MapLibre attribution pill padding. |
+| **`/app/report` Report Flow** | Full-screen `100dvh` dark camera viewfinder (`getUserMedia` rear camera + native file-capture fallback), opaque frame-1 contrast (`#080E16` / `text-slate-300`), semantic `role="progressbar"` step dots, 6 big crafted `CategoryGlyph` icon tiles, sticky bottom CTA, spring checkmark confirmation. Axe-core: 0 critical/serious violations. |
+| **`/app/ride` Ride Mode** | Full-bleed dimmed dark launch sheet + heading-up 3D active cockpit with spring-sliding Warning Card, live distance countdown bar, giant tabular speed, and `72px+` thumb controls. |
+| **`/gov/*`, `/admin`, `/city`** | Linear/Vercel-style 232px sidebar, `⌘K` quick jump, razor-sharp `gap-px` hairline 2×2/4-col metric strips, dense queue with status dots & `J`/`K`/`V`/`Enter` keyboard nav, deduped status subtitles, themed Recharts tooltip, and hairline `/city` ward scorecard table with critical share bars (replacing 12 boxy cards). |

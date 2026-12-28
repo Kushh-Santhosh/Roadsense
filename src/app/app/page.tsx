@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useDragControls } from 'motion/react';
 import {
   Bell,
   Compass,
@@ -15,14 +15,13 @@ import {
   User,
   X,
 } from 'lucide-react';
-import { Drawer } from 'vaul';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createClient } from '@/lib/supabase/client';
 import { BENGALURU_CENTER, getGeocoder, haversineDistanceM, type LatLng, type Place } from '@/lib/geo';
 import type { MapBounds } from '@/components/map/RoadMap';
 import { HazardDetailPanel } from '@/components/map/HazardDetailPanel';
 import { CategoryGlyph } from '@/components/map/HazardPin';
-import { SPRING_SNAPPY } from '@/components/ui/MotionPrimitives';
+import { SPRING_SHEET, SPRING_SNAPPY } from '@/components/ui/MotionPrimitives';
 import {
   formatRelativeTime,
   HAZARD_CATEGORIES,
@@ -46,7 +45,12 @@ const QUICK_FILTERS: Array<{ id: QuickFilter; label: string }> = [
   { id: 'fresh', label: 'Fresh' },
 ];
 
-const SNAP_POINTS: Array<number | string> = [0.2, 0.5, 0.9];
+type SheetSnap = 'peek' | 'half' | 'full';
+const SNAP_Y: Record<SheetSnap, string> = {
+  peek: '78%',
+  half: '42%',
+  full: '0%',
+};
 
 export default function RiderMapPage() {
   const queryClient = useQueryClient();
@@ -65,7 +69,8 @@ export default function RiderMapPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<Place[]>([]);
   const [searching, setSearching] = useState(false);
-  const [snap, setSnap] = useState<number | string | null>(0.2);
+  const [sheetSnap, setSheetSnap] = useState<SheetSnap>('peek');
+  const dragControls = useDragControls();
 
   const { data: hazards = [] } = useQuery<MapHazard[]>({
     queryKey: [
@@ -171,7 +176,7 @@ export default function RiderMapPage() {
   const openHazard = (h: MapHazard) => {
     setSelectedHazard(h);
     setCenter({ lat: h.lat, lng: h.lng });
-    setSnap(0.5);
+    setSheetSnap('half');
   };
 
   const renderNearbyList = () => (
@@ -522,70 +527,87 @@ export default function RiderMapPage() {
         </Link>
       </div>
 
-      {/* PHONE 3-snap-point Apple Maps draggable bottom sheet (non-modal so map stays interactive!) */}
-      <div className="md:hidden">
-        <Drawer.Root
-          open
-          modal={false}
-          dismissible={false}
-          snapPoints={SNAP_POINTS}
-          activeSnapPoint={snap}
-          setActiveSnapPoint={setSnap}
+      {/* PHONE 3-snap-point Apple Maps draggable bottom sheet (non-modal, GPU-composited, zero aria-hidden hijack) */}
+      <motion.section
+        aria-label="Road hazards near you"
+        drag="y"
+        dragControls={dragControls}
+        dragListener={false}
+        dragConstraints={{ top: 0, bottom: 0 }}
+        dragElastic={0.18}
+        initial={false}
+        animate={{ y: SNAP_Y[sheetSnap] }}
+        transition={SPRING_SHEET}
+        onDragEnd={(_, info) => {
+          if (info.velocity.y < -320 || info.offset.y < -60) {
+            setSheetSnap((prev) => (prev === 'peek' ? 'half' : 'full'));
+          } else if (info.velocity.y > 320 || info.offset.y > 60) {
+            setSheetSnap((prev) => (prev === 'full' ? 'half' : 'peek'));
+          }
+        }}
+        className="md:hidden fixed inset-x-0 bottom-0 z-30 flex h-[88dvh] flex-col rounded-t-[28px] rs-material shadow-[var(--rs-shadow-sheet)]"
+      >
+        {/* Drag grabber + peek header (touch-none so dragging tracks finger 1:1) */}
+        <div
+          onPointerDown={(e) => dragControls.start(e)}
+          className="touch-none cursor-grab active:cursor-grabbing shrink-0"
         >
-          <Drawer.Portal>
-            <Drawer.Content
-              className="fixed inset-x-0 bottom-0 z-30 flex h-full max-h-[92dvh] flex-col rounded-t-[28px] rs-material shadow-[var(--rs-shadow-sheet)] focus:outline-none"
-              aria-label="Road hazards sheet"
+          <div className="flex justify-center pt-2.5 pb-1">
+            <button
+              type="button"
+              aria-label="Resize hazards sheet"
+              onClick={() =>
+                setSheetSnap((prev) =>
+                  prev === 'peek' ? 'half' : prev === 'half' ? 'full' : 'peek',
+                )
+              }
+              className="flex h-5 w-14 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-[var(--rs-orange)]"
             >
-              <Drawer.Title className="sr-only">Road hazards near you</Drawer.Title>
-              {/* Drag grabber */}
-              <div className="flex shrink-0 justify-center pt-2.5 pb-1.5">
-                <div className="h-1.5 w-10 rounded-full bg-[var(--rs-text-muted)]/35" />
-              </div>
+              <span className="h-1.5 w-10 rounded-full bg-[var(--rs-text-muted)]/40" />
+            </button>
+          </div>
 
-              {/* Sheet header (always visible in peek!) */}
-              {!selectedHazard && (
-                <div className="flex shrink-0 items-center justify-between gap-3 px-5 pb-3 border-b border-[var(--rs-border)]">
-                  <div>
-                    <p className="font-display text-lg font-bold leading-tight">
-                      {filteredHazards.length} in view
-                    </p>
-                    <p className="font-mono text-xs tabular-nums text-[var(--rs-text-muted)]">
-                      {criticalCount} critical nearby
-                    </p>
-                  </div>
-                  <Link
-                    href="/app/ride"
-                    className="rs-pressable inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--rs-navy)] px-4 text-xs font-semibold text-white dark:bg-[#F8FAFC] dark:text-[#111D2B]"
-                  >
-                    <Navigation className="h-3.5 w-3.5 text-[var(--rs-orange)]" />
-                    <span>Ride</span>
-                  </Link>
-                </div>
-              )}
-
-              {/* Scrollable content visible at half & full snap */}
-              <div className="flex-1 overflow-y-auto px-4 pt-3 pb-safe">
-                {selectedHazard ? (
-                  <HazardDetailPanel
-                    hazard={selectedHazard}
-                    userLocation={userLocation}
-                    onClose={() => {
-                      setSelectedHazard(null);
-                      setSnap(0.2);
-                    }}
-                    onUpdated={() =>
-                      queryClient.invalidateQueries({ queryKey: ['hazards-in-view'] })
-                    }
-                  />
-                ) : (
-                  renderNearbyList()
-                )}
+          {!selectedHazard && (
+            <div className="flex items-center justify-between gap-3 px-5 pb-3 border-b border-[var(--rs-border)]">
+              <div>
+                <p className="font-display text-lg font-bold leading-tight">
+                  {filteredHazards.length} in view
+                </p>
+                <p className="font-mono text-xs tabular-nums text-[var(--rs-text-muted)]">
+                  {criticalCount} critical nearby
+                </p>
               </div>
-            </Drawer.Content>
-          </Drawer.Portal>
-        </Drawer.Root>
-      </div>
+              <Link
+                href="/app/ride"
+                onPointerDown={(e) => e.stopPropagation()}
+                className="rs-pressable inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--rs-navy)] px-4 text-xs font-semibold text-white dark:bg-[#F8FAFC] dark:text-[#111D2B]"
+              >
+                <Navigation className="h-3.5 w-3.5 text-[var(--rs-orange)]" />
+                <span>Ride</span>
+              </Link>
+            </div>
+          )}
+        </div>
+
+        {/* Scrollable content visible at half & full snap */}
+        <div className="flex-1 overflow-y-auto px-4 pt-3 pb-safe">
+          {selectedHazard ? (
+            <HazardDetailPanel
+              hazard={selectedHazard}
+              userLocation={userLocation}
+              onClose={() => {
+                setSelectedHazard(null);
+                setSheetSnap('peek');
+              }}
+              onUpdated={() =>
+                queryClient.invalidateQueries({ queryKey: ['hazards-in-view'] })
+              }
+            />
+          ) : (
+            renderNearbyList()
+          )}
+        </div>
+      </motion.section>
     </div>
   );
 }

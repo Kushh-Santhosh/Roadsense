@@ -14,14 +14,11 @@ test.describe('Phase 3: Live Bengaluru Map Engine', () => {
     await page.waitForURL('**/app', { timeout: 15_000 });
 
     await expect(page.getByTestId('road-map-container')).toBeVisible();
-    await expect(page.getByPlaceholder(/Search Bengaluru places/i)).toBeVisible();
+    await expect(page.getByPlaceholder(/Search Bengaluru/i).and(page.locator(':visible')).first()).toBeVisible();
 
-    // Open filter popover and toggle critical
-    await page.getByRole('button', { name: 'Filter hazards' }).click();
-    await expect(page.getByText('Severity filter')).toBeVisible();
-    await page.getByRole('button', { name: 'critical', exact: true }).click();
-    await page.getByRole('button', { name: 'all', exact: true }).click();
-    await page.getByRole('button', { name: 'Filter hazards' }).click();
+    // Toggle quick filter pills directly on the map canvas
+    await page.getByRole('button', { name: 'Critical', exact: true }).and(page.locator(':visible')).first().click();
+    await page.getByRole('button', { name: 'All', exact: true }).and(page.locator(':visible')).first().click();
 
     await page.waitForTimeout(2800);
     await page.screenshot({

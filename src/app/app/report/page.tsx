@@ -301,7 +301,7 @@ export default function ReportHazardPage() {
         {step === 1 && (
           <motion.div
             key="step-1"
-            initial={{ opacity: 0 }}
+            initial={{ opacity: 1 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
@@ -328,12 +328,12 @@ export default function ReportHazardPage() {
                   <span className="absolute bottom-3 left-3 h-4 w-4 border-b-2 border-l-2 border-white/40 rounded-bl-md" />
                   <span className="absolute bottom-3 right-3 h-4 w-4 border-b-2 border-r-2 border-white/40 rounded-br-md" />
                 </div>
-                <p className="mt-5 font-display text-xl font-semibold">Frame the hazard</p>
-                <p className="mt-1.5 max-w-xs text-xs text-slate-400">
+                <p className="mt-5 font-display text-xl font-semibold text-white">Frame the hazard</p>
+                <p className="mt-1.5 max-w-xs text-xs text-slate-300">
                   Photo is compressed and stripped of EXIF GPS on your phone. Or skip photo and drop
                   the pin directly.
                 </p>
-                <label className="rs-pressable mt-5 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-white/12 px-5 text-sm font-semibold text-white hover:bg-white/20">
+                <label className="rs-pressable mt-5 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[#1C2836] border border-white/15 px-5 text-sm font-semibold text-white hover:bg-[#243447]">
                   <ImageIcon className="h-4 w-4" />
                   <span>Choose photo or open camera</span>
                   <input
@@ -371,7 +371,14 @@ export default function ReportHazardPage() {
                 </span>
               </button>
 
-              <div className="flex items-center gap-1 pr-1" aria-label="Step 1 of 3">
+              <div
+                className="flex items-center gap-1 pr-1"
+                role="progressbar"
+                aria-label="Report step"
+                aria-valuenow={1}
+                aria-valuemin={1}
+                aria-valuemax={3}
+              >
                 <span className="h-1.5 w-5 rounded-full bg-[#F28C28]" />
                 <span className="h-1.5 w-1.5 rounded-full bg-white/35" />
                 <span className="h-1.5 w-1.5 rounded-full bg-white/35" />
@@ -433,7 +440,14 @@ export default function ReportHazardPage() {
                 <ArrowLeft className="h-4 w-4" />
               </button>
               <h1 className="font-display text-lg font-bold tracking-tight">What did you spot?</h1>
-              <div className="flex items-center gap-1 pr-1" aria-label="Step 2 of 3">
+              <div
+                className="flex items-center gap-1 pr-1"
+                role="progressbar"
+                aria-label="Report step"
+                aria-valuenow={2}
+                aria-valuemin={1}
+                aria-valuemax={3}
+              >
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--rs-orange)]" />
                 <span className="h-1.5 w-5 rounded-full bg-[var(--rs-orange)]" />
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--rs-border-strong)]" />

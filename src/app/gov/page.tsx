@@ -72,14 +72,14 @@ export default function GovOverviewPage() {
       </div>
 
       {/* Vercel/Linear hairline metric strip (no bloated 4-card boxes) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--rs-border)] rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)]">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[var(--rs-border)] rounded-2xl border border-[var(--rs-border)] overflow-hidden">
         {[
           { label: 'Open work orders', value: openWos.length, meta: 'In your scope', accent: false },
           { label: 'SLA due within 24h', value: dueSoonCount, meta: 'Demo policy', accent: false },
           { label: 'Overdue escalations', value: overdueWos.length, meta: 'Division head queue', accent: true },
           { label: 'Repair done', value: repairDone.length, meta: 'Awaiting rider confirm', accent: false },
         ].map((m) => (
-          <div key={m.label} className="p-4 sm:p-5">
+          <div key={m.label} className="bg-[var(--rs-surface)] p-4 sm:p-5">
             <p className="text-xs font-medium text-[var(--rs-text-muted)]">{m.label}</p>
             <p
               className={`mt-1.5 font-mono text-3xl font-bold tabular-nums tracking-tight ${
@@ -128,7 +128,12 @@ export default function GovOverviewPage() {
                       </p>
                       <p className="text-[11px] text-[var(--rs-text-muted)] capitalize">
                         {wo.status.replaceAll('_', ' ')}
-                        {wo.hazards ? ` · ${TRUST_STATUS_LABELS[wo.hazards.trust_status]}` : ''}
+                        {wo.hazards &&
+                        !TRUST_STATUS_LABELS[wo.hazards.trust_status]
+                          .toLowerCase()
+                          .startsWith(wo.status.replaceAll('_', ' '))
+                          ? ` · ${TRUST_STATUS_LABELS[wo.hazards.trust_status]}`
+                          : ''}
                       </p>
                     </div>
                   </div>

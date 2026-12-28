@@ -69,14 +69,14 @@ export default function GovAnalyticsPage() {
         </button>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--rs-border)] rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)]">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[var(--rs-border)] rounded-2xl border border-[var(--rs-border)] overflow-hidden">
         {[
           { label: 'Open hazards', value: totalOpen, accent: false },
           { label: 'Critical open', value: totalCritical, accent: true },
           { label: 'Resolved', value: totalResolved, accent: false },
           { label: 'Overdue work orders', value: totalOverdue, accent: true },
         ].map((stat) => (
-          <div key={stat.label} className="p-4 sm:p-5">
+          <div key={stat.label} className="bg-[var(--rs-surface)] p-4 sm:p-5">
             <p className="text-xs font-medium text-[var(--rs-text-muted)]">{stat.label}</p>
             <p
               className={`mt-1.5 font-mono text-2xl sm:text-3xl font-bold tabular-nums tracking-tight ${

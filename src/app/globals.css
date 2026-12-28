@@ -212,8 +212,15 @@ body {
   backdrop-filter: blur(12px);
   color: var(--rs-text-muted) !important;
   border-radius: 9999px !important;
-  padding: 2px 8px !important;
+  padding: 2px 30px 2px 10px !important;
   margin: 0 8px 6px 0 !important;
+  max-width: calc(100vw - 24px);
+}
+.maplibregl-ctrl-attrib.maplibregl-compact {
+  padding-right: 30px !important;
+}
+.maplibregl-ctrl-attrib-button {
+  right: 2px !important;
 }
 .maplibregl-ctrl-attrib a {
   color: var(--rs-text-secondary) !important;
