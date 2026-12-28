@@ -32,21 +32,21 @@ export default function GovMapPage() {
   });
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="mx-auto max-w-[1400px] space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Jurisdiction Map</h1>
-          <p className="text-xs text-[var(--rs-text-muted)]">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">Jurisdiction Map</h1>
+          <p className="mt-1 text-xs sm:text-sm text-[var(--rs-text-muted)]">
             Active hazards and hotspot heatmap view (demo boundaries approximate).
           </p>
         </div>
         <button
           type="button"
           onClick={() => setHeatmap((v) => !v)}
-          className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold ${
+          className={`rs-pressable inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold ${
             heatmap
               ? 'border-[var(--rs-orange)] bg-[var(--rs-orange)] text-[#142536]'
-              : 'border-[var(--rs-border)] bg-[var(--rs-surface)]'
+              : 'border-[var(--rs-border)] bg-[var(--rs-surface)] hover:bg-[var(--rs-surface-muted)]'
           }`}
         >
           {heatmap ? <Flame className="h-4 w-4" /> : <Layers className="h-4 w-4" />}
@@ -54,7 +54,7 @@ export default function GovMapPage() {
         </button>
       </div>
 
-      <div className="h-[calc(100dvh-220px)] min-h-[420px] overflow-hidden rounded-2xl border border-[var(--rs-border)]">
+      <div className="h-[calc(100dvh-210px)] min-h-[420px] overflow-hidden rounded-2xl border border-[var(--rs-border)]">
         <RoadMap
           center={BENGALURU_CENTER}
           zoom={12}

@@ -48,8 +48,8 @@ export default function GovFieldPage() {
   return (
     <div className="mx-auto max-w-xl space-y-4">
       <div>
-        <h1 className="text-xl font-bold tracking-tight">Field Engineer Jobs</h1>
-        <p className="text-xs text-[var(--rs-text-muted)]">
+        <h1 className="font-display text-2xl font-bold tracking-tight">Field Engineer Jobs</h1>
+        <p className="mt-1 text-xs sm:text-sm text-[var(--rs-text-muted)]">
           Upload before/after proof from the site (50 m GPS check enforced in production).
         </p>
       </div>

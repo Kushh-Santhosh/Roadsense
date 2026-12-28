@@ -45,10 +45,10 @@ export default function GovProfilePage() {
 
   return (
     <div className="max-w-xl space-y-5">
-      <h1 className="text-2xl font-bold tracking-tight">Officer Profile</h1>
+      <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">Officer Profile</h1>
       <div className="rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] p-6 space-y-4">
         <div className="space-y-1">
-          <p className="text-sm font-bold">{profile?.officer?.designation ?? 'City Officer'}</p>
+          <p className="text-sm font-semibold">{profile?.officer?.designation ?? 'City Officer'}</p>
           <p className="font-mono text-xs text-[var(--rs-text-muted)]">{profile?.email}</p>
           <p className="text-xs text-[var(--rs-text-muted)]">
             {profile?.officer?.office_address ?? 'Bengaluru Demo Municipal Office'}
@@ -59,7 +59,7 @@ export default function GovProfilePage() {
           type="button"
           disabled={saving}
           onClick={togglePublicContact}
-          className="min-h-11 rounded-xl border border-[var(--rs-border)] px-4 text-xs font-semibold"
+          className="rs-pressable min-h-11 rounded-full border border-[var(--rs-border)] px-4 text-xs font-semibold hover:bg-[var(--rs-surface-muted)]"
         >
           Public contact visible: {profile?.officer?.show_contact_publicly ? 'Yes' : 'No'}
         </button>
@@ -72,7 +72,7 @@ export default function GovProfilePage() {
               await supabase.auth.signOut({ scope: 'global' });
               router.push('/');
             }}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--rs-border)] px-4 text-xs font-semibold text-red-700 dark:text-red-300"
+            className="rs-pressable inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--rs-border)] px-4 text-xs font-semibold text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-950/40"
           >
             <LogOut className="h-4 w-4" /> Sign out everywhere
           </button>

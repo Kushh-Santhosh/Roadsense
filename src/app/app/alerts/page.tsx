@@ -44,10 +44,10 @@ export default function AlertsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6 space-y-5">
+    <div className="mx-auto max-w-2xl px-4 py-6 pt-safe space-y-5">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Alerts &amp; notices</h1>
+          <h1 className="font-display text-2xl font-bold tracking-tight">Alerts &amp; notices</h1>
           <p className="text-sm text-[var(--rs-text-muted)]">
             Saved-route warnings and &ldquo;your report was fixed&rdquo; updates.
           </p>
@@ -56,7 +56,7 @@ export default function AlertsPage() {
           <button
             type="button"
             onClick={markAllRead}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[var(--rs-border)] px-3 text-xs font-semibold"
+            className="rs-pressable inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[var(--rs-border)] px-3.5 text-xs font-semibold hover:bg-[var(--rs-surface-muted)]"
           >
             <CheckCheck className="h-4 w-4" /> Mark all read
           </button>
@@ -73,14 +73,14 @@ export default function AlertsPage() {
           </p>
         </div>
       ) : (
-        <ul className="space-y-2.5">
+        <ul className="divide-y divide-[var(--rs-border)] rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] overflow-hidden">
           {notices.map((n) => (
             <li
               key={n.id}
-              className="rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] p-4 space-y-1"
+              className="p-4 space-y-1 hover:bg-[var(--rs-surface-muted)]/45 transition-colors"
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-bold">{n.title}</p>
+                <p className="text-sm font-semibold">{n.title}</p>
                 <span className="font-mono text-[11px] text-[var(--rs-text-muted)]">
                   {formatRelativeTime(n.created_at)}
                 </span>

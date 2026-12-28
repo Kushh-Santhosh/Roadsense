@@ -5,12 +5,14 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'motion/react';
 import {
+  Bell,
   Compass,
   Flag,
   Layers,
   LocateFixed,
   Navigation,
   Search,
+  User,
   X,
 } from 'lucide-react';
 import { Drawer } from 'vaul';
@@ -241,36 +243,52 @@ export default function RiderMapPage() {
         className="h-full w-full"
       />
 
-      {/* PHONE floating top search pill + scrollable quick filter chips */}
+      {/* PHONE floating top search pill + alerts & profile buttons + scrollable quick filter chips */}
       <div className="md:hidden pointer-events-none absolute inset-x-0 top-0 z-20 pt-safe px-3 space-y-2">
         <div className="pointer-events-auto relative">
-          <div className="flex items-center gap-2 rounded-full rs-material px-3.5 shadow-[var(--rs-shadow-pill)]">
-            <Search className="h-4 w-4 shrink-0 text-[var(--rs-text-muted)]" aria-hidden="true" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => {
-                const next = e.target.value;
-                setSearchQuery(next);
-                if (next.trim().length < 2) setSearchResults([]);
-              }}
-              placeholder="Search Bengaluru"
-              aria-label="Search Bengaluru places"
-              className="min-h-12 min-w-0 flex-1 bg-transparent text-base text-[var(--rs-text)] placeholder:text-[var(--rs-text-muted)] focus:outline-none"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                aria-label="Clear search"
-                onClick={() => {
-                  setSearchQuery('');
-                  setSearchResults([]);
+          <div className="flex items-center gap-2">
+            <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full rs-material px-3.5 shadow-[var(--rs-shadow-pill)]">
+              <Search className="h-4 w-4 shrink-0 text-[var(--rs-text-muted)]" aria-hidden="true" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setSearchQuery(next);
+                  if (next.trim().length < 2) setSearchResults([]);
                 }}
-                className="rs-pressable p-1.5 text-[var(--rs-text-muted)]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
+                placeholder="Search Bengaluru"
+                aria-label="Search Bengaluru places"
+                className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-[var(--rs-text)] placeholder:text-[var(--rs-text-muted)] focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSearchResults([]);
+                  }}
+                  className="rs-pressable p-1.5 text-[var(--rs-text-muted)]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+            <Link
+              href="/app/alerts"
+              aria-label="Alerts and notices"
+              className="rs-pressable flex h-11 w-11 shrink-0 items-center justify-center rounded-full rs-material text-[var(--rs-text)] shadow-[var(--rs-shadow-pill)]"
+            >
+              <Bell className="h-[18px] w-[18px]" />
+            </Link>
+            <Link
+              href="/app/me"
+              aria-label="Rider profile and settings"
+              className="rs-pressable flex h-11 w-11 shrink-0 items-center justify-center rounded-full rs-material text-[var(--rs-text)] shadow-[var(--rs-shadow-pill)]"
+            >
+              <User className="h-[18px] w-[18px]" />
+            </Link>
           </div>
 
           {(searching || searchResults.length > 0) && (

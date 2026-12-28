@@ -57,14 +57,14 @@ export default function GovHazardCaseFilePage() {
   });
 
   if (loadingWards || loadingHazard) {
-    return <div className="h-48 rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] animate-pulse" />;
+    return <div className="h-48 rounded-2xl border border-[var(--rs-border)] rs-skeleton" />;
   }
 
   if (!hazard) {
     return (
       <div className="max-w-lg rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] p-6 space-y-3">
-        <h1 className="text-lg font-bold">Hazard not found</h1>
-        <Link href="/gov/queue" className="text-sm font-semibold text-[var(--rs-orange)] hover:underline">
+        <h1 className="font-display text-lg font-bold">Hazard not found</h1>
+        <Link href="/gov/queue" className="text-sm font-semibold text-[var(--rs-orange-ink)] hover:underline">
           Back to queue
         </Link>
       </div>
@@ -77,7 +77,7 @@ export default function GovHazardCaseFilePage() {
       <div className="max-w-lg rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] p-6 space-y-3">
         <div className="flex items-center gap-2.5 text-amber-600 dark:text-amber-400">
           <ShieldOff className="h-6 w-6" />
-          <h1 className="text-lg font-bold text-[var(--rs-text)]">Not in your wards</h1>
+          <h1 className="font-display text-lg font-bold text-[var(--rs-text)]">Not in your wards</h1>
         </div>
         <p className="text-sm text-[var(--rs-text-muted)]">
           This hazard belongs to <strong>{hazard.wards?.name ?? 'another'} Ward</strong>, which is
@@ -86,7 +86,7 @@ export default function GovHazardCaseFilePage() {
         </p>
         <Link
           href="/gov/queue"
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--rs-navy)] px-4 text-sm font-semibold text-white"
+          className="rs-pressable inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--rs-navy)] px-4 text-sm font-semibold text-white dark:bg-[#F8FAFC] dark:text-[#111D2B]"
         >
           <ArrowLeft className="h-4 w-4" /> Return to my queue
         </Link>
@@ -127,47 +127,47 @@ export default function GovHazardCaseFilePage() {
         <ArrowLeft className="h-3.5 w-3.5" /> Back to queue
       </Link>
 
-      <div className="rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] p-6 space-y-4">
+      <div className="rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold text-[var(--rs-orange)]">
+            <p className="text-xs font-medium text-[var(--rs-orange-ink)]">
               {hazard.wards?.name ?? 'Ward'} · {TRUST_STATUS_LABELS[hazard.trust_status]}
             </p>
-            <h1 className="text-2xl font-bold tracking-tight">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-0.5">
               {HAZARD_CATEGORIES[hazard.category]?.label ?? hazard.category}
             </h1>
-            <p className="text-sm text-[var(--rs-text-muted)]">
+            <p className="mt-1 text-sm text-[var(--rs-text-muted)]">
               {hazard.landmark ? `${hazard.landmark} · ` : ''}
               {hazard.address}
             </p>
           </div>
-          <span className="rounded-full border border-[var(--rs-border)] px-3 py-1 text-xs font-semibold capitalize">
+          <span className="rounded-full border border-[var(--rs-border)] bg-[var(--rs-surface-muted)] px-3 py-1 text-xs font-semibold capitalize">
             {hazard.severity}
           </span>
         </div>
 
-        <div className="grid grid-cols-3 gap-3 rounded-xl bg-[var(--rs-surface-muted)] p-3 text-center text-xs">
+        <div className="grid grid-cols-3 divide-x divide-[var(--rs-border)] border-y border-[var(--rs-border)] py-3 text-center text-xs">
           <div>
             <p className="text-[var(--rs-text-muted)]">Reports</p>
-            <p className="font-mono text-base font-bold tabular-nums">{hazard.reports_count}</p>
+            <p className="mt-0.5 font-mono text-base font-bold tabular-nums">{hazard.reports_count}</p>
           </div>
           <div>
             <p className="text-[var(--rs-text-muted)]">Still there / Gone</p>
-            <p className="font-mono text-base font-bold tabular-nums">
+            <p className="mt-0.5 font-mono text-base font-bold tabular-nums">
               {hazard.still_there_count} / {hazard.gone_count}
             </p>
           </div>
           <div>
             <p className="text-[var(--rs-text-muted)]">Last confirmed</p>
-            <p className="font-mono text-sm font-bold">{formatRelativeTime(hazard.last_confirmed_at)}</p>
+            <p className="mt-0.5 font-mono text-sm font-bold">{formatRelativeTime(hazard.last_confirmed_at)}</p>
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2.5 pt-2">
+        <div className="flex flex-wrap gap-2.5">
           <button
             type="button"
             onClick={handleVerify}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--rs-orange)] px-4 text-sm font-bold text-[#142536]"
+            className="rs-pressable inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--rs-orange)] px-5 text-sm font-bold text-[#142536] hover:bg-[var(--rs-orange-hover)]"
           >
             <CheckCircle2 className="h-4 w-4" /> Verify hazard
           </button>
@@ -183,12 +183,12 @@ export default function GovHazardCaseFilePage() {
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder="e.g. Duplicate of adjacent work order"
-              className="min-h-11 flex-1 rounded-xl border border-[var(--rs-border)] bg-[var(--rs-surface-muted)] px-3 text-sm"
+              className="min-h-11 flex-1 rounded-xl border border-[var(--rs-border)] bg-[var(--rs-bg)] px-3.5 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--rs-orange)]/40"
             />
             <button
               type="button"
               onClick={handleReject}
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-red-300 px-4 text-sm font-semibold text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300"
+              className="rs-pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-red-300 px-4 text-sm font-semibold text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/40"
             >
               <XCircle className="h-4 w-4" /> Reject
             </button>

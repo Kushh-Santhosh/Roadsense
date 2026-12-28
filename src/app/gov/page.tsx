@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, CheckCircle2, Clock, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { HAZARD_CATEGORIES, TRUST_STATUS_LABELS, type HazardCategory, type TrustStatus } from '@/types/roadsense';
 
@@ -17,6 +17,12 @@ interface WorkOrderRow {
   notes: string | null;
   hazards?: { category: HazardCategory; address: string; trust_status: TrustStatus } | null;
 }
+
+const PRIORITY_DOT: Record<string, string> = {
+  critical: 'bg-red-500',
+  high: 'bg-amber-500',
+  moderate: 'bg-yellow-500',
+};
 
 export default function GovOverviewPage() {
   const { data } = useQuery<{ workOrders: WorkOrderRow[]; dueSoonCount: number }>({
@@ -46,60 +52,53 @@ export default function GovOverviewPage() {
   const repairDone = workOrders.filter((w) => w.status === 'repair_done');
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Ward Operations Overview</h1>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+            Ward Operations Overview
+          </h1>
           <p className="mt-1 text-sm text-[var(--rs-text-muted)]">
-            Strictly scoped to your assigned wards/division by Postgres Row Level Security.
+            Scoped strictly to your assigned jurisdiction via Postgres Row Level Security.
           </p>
         </div>
         <Link
           href="/gov/queue"
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--rs-orange)] px-4 text-sm font-bold text-[#142536] hover:bg-[var(--rs-orange-hover)]"
+          className="rs-pressable inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--rs-orange)] px-4 text-sm font-bold text-[#142536] hover:bg-[var(--rs-orange-hover)]"
         >
-          <span>Open report queue</span>
+          <span>Open queue</span>
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] p-5">
-          <p className="text-sm font-medium text-[var(--rs-text-muted)]">Open work orders</p>
-          <p className="mt-2 font-mono text-2xl font-bold tabular-nums">{openWos.length}</p>
-          <p className="mt-1 text-xs text-[var(--rs-text-muted)]">Scoped to your jurisdiction</p>
-        </div>
-        <div className="rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] p-5">
-          <p className="text-sm font-medium text-[var(--rs-text-muted)] flex items-center gap-1.5">
-            <Clock className="h-4 w-4 text-amber-500" /> SLA due within 24h
-          </p>
-          <p className="mt-2 font-mono text-2xl font-bold tabular-nums">{dueSoonCount}</p>
-          <p className="mt-1 text-xs text-[var(--rs-text-muted)]">Demo SLA policy</p>
-        </div>
-        <div className="rounded-2xl border border-red-200 bg-red-50/60 p-5 dark:border-red-900 dark:bg-red-950/30">
-          <p className="text-sm font-medium text-red-800 dark:text-red-200 flex items-center gap-1.5">
-            <AlertTriangle className="h-4 w-4" /> Overdue escalations
-          </p>
-          <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-red-900 dark:text-red-100">
-            {overdueWos.length}
-          </p>
-          <p className="mt-1 text-xs text-red-700 dark:text-red-300">Escalated to division head</p>
-        </div>
-        <div className="rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] p-5">
-          <p className="text-sm font-medium text-[var(--rs-text-muted)] flex items-center gap-1.5">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" /> Repair done
-          </p>
-          <p className="mt-2 font-mono text-2xl font-bold tabular-nums">{repairDone.length}</p>
-          <p className="mt-1 text-xs text-[var(--rs-text-muted)]">Awaiting rider confirmation</p>
-        </div>
+      {/* Vercel/Linear hairline metric strip (no bloated 4-card boxes) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--rs-border)] rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)]">
+        {[
+          { label: 'Open work orders', value: openWos.length, meta: 'In your scope', accent: false },
+          { label: 'SLA due within 24h', value: dueSoonCount, meta: 'Demo policy', accent: false },
+          { label: 'Overdue escalations', value: overdueWos.length, meta: 'Division head queue', accent: true },
+          { label: 'Repair done', value: repairDone.length, meta: 'Awaiting rider confirm', accent: false },
+        ].map((m) => (
+          <div key={m.label} className="p-4 sm:p-5">
+            <p className="text-xs font-medium text-[var(--rs-text-muted)]">{m.label}</p>
+            <p
+              className={`mt-1.5 font-mono text-3xl font-bold tabular-nums tracking-tight ${
+                m.accent && m.value > 0 ? 'text-red-600 dark:text-red-400' : 'text-[var(--rs-text)]'
+              }`}
+            >
+              {m.value}
+            </p>
+            <p className="mt-1 text-[11px] text-[var(--rs-text-muted)]">{m.meta}</p>
+          </div>
+        ))}
       </div>
 
-      {/* Needs your action list */}
+      {/* Dense calm Linear-style action list */}
       <section className="rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] overflow-hidden">
-        <div className="border-b border-[var(--rs-border)] px-5 py-3.5 flex items-center justify-between">
-          <h2 className="text-sm font-bold">Needs your action</h2>
-          <Link href="/gov/work-orders" className="text-xs font-semibold text-[var(--rs-orange)] hover:underline">
-            View board
+        <div className="border-b border-[var(--rs-border)] px-5 py-3 flex items-center justify-between">
+          <h2 className="text-sm font-semibold">Needs your action</h2>
+          <Link href="/gov/work-orders" className="text-xs font-semibold text-[var(--rs-orange-ink)] hover:underline">
+            Board view
           </Link>
         </div>
         {openWos.length === 0 ? (
@@ -108,29 +107,38 @@ export default function GovOverviewPage() {
           </p>
         ) : (
           <ul className="divide-y divide-[var(--rs-border)]">
-            {openWos.slice(0, 8).map((wo) => (
+            {openWos.slice(0, 10).map((wo) => (
               <li key={wo.id}>
                 <Link
                   href={`/gov/hazards/${wo.hazard_id}`}
-                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 hover:bg-[var(--rs-surface-muted)]/50"
+                  className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-[var(--rs-surface-muted)]/60 transition-colors"
                 >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-[var(--rs-text)]">
-                      {wo.hazards ? HAZARD_CATEGORIES[wo.hazards.category]?.label : 'Road hazard'} ·{' '}
-                      {wo.hazards?.address ?? wo.notes ?? 'Bengaluru'}
-                    </p>
-                    <p className="text-xs text-[var(--rs-text-muted)] capitalize">
-                      {wo.status.replaceAll('_', ' ')} ·{' '}
-                      {wo.hazards ? TRUST_STATUS_LABELS[wo.hazards.trust_status] : ''}
-                    </p>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`h-2 w-2 shrink-0 rounded-full ${PRIORITY_DOT[wo.priority] ?? 'bg-slate-400'}`}
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-[13px] font-semibold text-[var(--rs-text)]">
+                        {wo.hazards ? HAZARD_CATEGORIES[wo.hazards.category]?.label : 'Road hazard'}
+                        <span className="font-normal text-[var(--rs-text-muted)]">
+                          {' · '}
+                          {wo.hazards?.address ?? wo.notes ?? 'Bengaluru'}
+                        </span>
+                      </p>
+                      <p className="text-[11px] text-[var(--rs-text-muted)] capitalize">
+                        {wo.status.replaceAll('_', ' ')}
+                        {wo.hazards ? ` · ${TRUST_STATUS_LABELS[wo.hazards.trust_status]}` : ''}
+                      </p>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 shrink-0">
                     {wo.escalated && (
-                      <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800 dark:bg-red-950 dark:text-red-200">
-                        Overdue · Escalated
+                      <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700 dark:bg-red-950 dark:text-red-200">
+                        Overdue
                       </span>
                     )}
-                    <span className="rounded-full border border-[var(--rs-border)] px-2.5 py-0.5 text-xs font-medium capitalize text-[var(--rs-text-muted)]">
+                    <span className="hidden sm:inline font-mono text-[11px] capitalize text-[var(--rs-text-muted)]">
                       {wo.priority}
                     </span>
                   </div>

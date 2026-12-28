@@ -58,25 +58,27 @@ export default function AdminPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Platform Administration</h1>
-        <p className="text-sm text-[var(--rs-text-muted)]">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+          Platform Administration
+        </h1>
+        <p className="mt-1 text-sm text-[var(--rs-text-muted)]">
           Manage Greater Bengaluru Authority corporations (demo workspace), invite officers, and
           inspect the insert-only audit log.
         </p>
       </div>
 
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="divide-y divide-[var(--rs-border)] rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:divide-y-0 sm:gap-px sm:bg-[var(--rs-border)] overflow-hidden">
         {corps.map((c) => (
           <div
             key={c.id}
-            className="rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] p-4 flex items-center gap-3"
+            className="bg-[var(--rs-surface)] p-4 flex items-center gap-3"
           >
-            <Building2 className="h-5 w-5 shrink-0 text-[var(--rs-orange)]" />
+            <Building2 className="h-4 w-4 shrink-0 text-[var(--rs-orange-ink)]" />
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold">{c.name}</p>
-              <p className="font-mono text-xs text-[var(--rs-text-muted)]">
+              <p className="truncate text-[13px] font-semibold">{c.name}</p>
+              <p className="font-mono text-[11px] text-[var(--rs-text-muted)]">
                 {c.short_code} {c.is_demo ? '· Demo' : ''}
               </p>
             </div>
@@ -86,8 +88,8 @@ export default function AdminPage() {
 
       <section className="rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] p-5 space-y-4">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="h-5 w-5 text-[var(--rs-orange)]" />
-          <h2 className="text-base font-bold">Invite city officer (authenticator MFA required)</h2>
+          <ShieldCheck className="h-4 w-4 text-[var(--rs-orange-ink)]" />
+          <h2 className="text-sm font-semibold">Invite city officer (authenticator MFA required)</h2>
         </div>
         <form onSubmit={createInvite} className="grid grid-cols-1 gap-3 sm:grid-cols-4">
           <input
@@ -96,19 +98,19 @@ export default function AdminPage() {
             value={inviteEmail}
             onChange={(e) => setInviteEmail(e.target.value)}
             placeholder="officer@example.gov.in"
-            className="min-h-11 rounded-xl border border-[var(--rs-border)] bg-[var(--rs-surface-muted)] px-3 text-sm"
+            className="min-h-11 rounded-xl border border-[var(--rs-border)] bg-[var(--rs-bg)] px-3 text-base md:text-sm"
           />
           <input
             type="text"
             value={designation}
             onChange={(e) => setDesignation(e.target.value)}
             placeholder="Designation"
-            className="min-h-11 rounded-xl border border-[var(--rs-border)] bg-[var(--rs-surface-muted)] px-3 text-sm"
+            className="min-h-11 rounded-xl border border-[var(--rs-border)] bg-[var(--rs-bg)] px-3 text-base md:text-sm"
           />
           <select
             value={inviteRole}
             onChange={(e) => setInviteRole(e.target.value)}
-            className="min-h-11 rounded-xl border border-[var(--rs-border)] bg-[var(--rs-surface-muted)] px-3 text-sm"
+            className="min-h-11 rounded-xl border border-[var(--rs-border)] bg-[var(--rs-bg)] px-3 text-base md:text-sm"
           >
             <option value="ward_engineer">Ward Engineer</option>
             <option value="division_head">Division Head</option>
@@ -117,7 +119,7 @@ export default function AdminPage() {
           </select>
           <button
             type="submit"
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[var(--rs-orange)] text-sm font-bold text-[#142536]"
+            className="rs-pressable inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[var(--rs-orange)] text-sm font-bold text-[#142536] hover:bg-[var(--rs-orange-hover)]"
           >
             <Plus className="h-4 w-4" /> Create invite
           </button>
@@ -126,11 +128,11 @@ export default function AdminPage() {
 
       <section className="rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] overflow-hidden">
         <div className="border-b border-[var(--rs-border)] px-5 py-3">
-          <h2 className="text-sm font-bold">Recent audit trail (hazard_events)</h2>
+          <h2 className="text-sm font-semibold">Recent audit trail (hazard_events)</h2>
         </div>
         <ul className="divide-y divide-[var(--rs-border)] text-xs">
           {events.map((ev) => (
-            <li key={ev.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
+            <li key={ev.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 hover:bg-[var(--rs-surface-muted)]/45 transition-colors">
               <span className="font-semibold capitalize">{ev.event.replaceAll('_', ' ')}</span>
               <span className="font-mono text-[var(--rs-text-muted)]">
                 {ev.actor_role} · {ev.to_status ?? '—'}

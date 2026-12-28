@@ -46,66 +46,66 @@ export default function MePage() {
   };
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-6 space-y-5">
-      <div className="rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] p-5 space-y-4">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight">
+    <div className="mx-auto max-w-xl px-4 py-6 pt-safe space-y-5">
+      <div className="rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] overflow-hidden">
+        <div className="p-5 space-y-1">
+          <h1 className="font-display text-2xl font-bold tracking-tight">
             {data?.profile?.display_name ?? 'RoadSense Rider'}
           </h1>
           <p className="font-mono text-xs text-[var(--rs-text-muted)]">{data?.email ?? '—'}</p>
           {data?.profile?.home_area && (
-            <p className="mt-1 text-xs text-[var(--rs-text-muted)]">
+            <p className="pt-0.5 text-xs text-[var(--rs-text-muted)]">
               Home area: {data.profile.home_area}
             </p>
           )}
         </div>
 
-        <div className="grid grid-cols-3 gap-2 rounded-xl bg-[var(--rs-surface-muted)] p-3 text-center">
+        <div className="grid grid-cols-3 divide-x divide-[var(--rs-border)] border-y border-[var(--rs-border)] py-3 text-center">
           <div>
             <p className="text-[11px] text-[var(--rs-text-muted)]">Trust level</p>
-            <p className="font-mono text-lg font-bold tabular-nums">
+            <p className="mt-0.5 font-mono text-lg font-bold tabular-nums">
               L{data?.profile?.trust_level ?? 1}
             </p>
           </div>
           <div>
             <p className="text-[11px] text-[var(--rs-text-muted)]">Reports</p>
-            <p className="font-mono text-lg font-bold tabular-nums">
+            <p className="mt-0.5 font-mono text-lg font-bold tabular-nums">
               {data?.profile?.reports_count ?? 0}
             </p>
           </div>
           <div>
             <p className="text-[11px] text-[var(--rs-text-muted)]">Confirmed</p>
-            <p className="font-mono text-lg font-bold tabular-nums">
+            <p className="mt-0.5 font-mono text-lg font-bold tabular-nums">
               {data?.profile?.confirmations_count ?? 0}
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5">
           <LocaleToggle />
           <ThemeToggle />
         </div>
       </div>
 
       <div className="rounded-2xl border border-[var(--rs-border)] bg-[var(--rs-surface)] divide-y divide-[var(--rs-border)] overflow-hidden">
-        <Link href="/app/devices" className="flex min-h-13 items-center justify-between px-4 text-sm font-medium hover:bg-[var(--rs-surface-muted)]/50">
-          <span className="inline-flex items-center gap-2.5"><Smartphone className="h-4 w-4 text-[var(--rs-orange)]" /> Helmet &amp; car speakers</span>
+        <Link href="/app/devices" className="rs-pressable flex min-h-13 items-center justify-between px-4 text-sm font-medium hover:bg-[var(--rs-surface-muted)]/50">
+          <span className="inline-flex items-center gap-2.5"><Smartphone className="h-4 w-4 text-[var(--rs-orange-ink)]" /> Helmet &amp; car speakers</span>
           <ChevronRight className="h-4 w-4 text-[var(--rs-text-muted)]" />
         </Link>
-        <Link href="/app/settings" className="flex min-h-13 items-center justify-between px-4 text-sm font-medium hover:bg-[var(--rs-surface-muted)]/50">
-          <span className="inline-flex items-center gap-2.5"><Settings className="h-4 w-4 text-[var(--rs-orange)]" /> Alerts, privacy &amp; data</span>
+        <Link href="/app/settings" className="rs-pressable flex min-h-13 items-center justify-between px-4 text-sm font-medium hover:bg-[var(--rs-surface-muted)]/50">
+          <span className="inline-flex items-center gap-2.5"><Settings className="h-4 w-4 text-[var(--rs-orange-ink)]" /> Alerts, privacy &amp; data</span>
           <ChevronRight className="h-4 w-4 text-[var(--rs-text-muted)]" />
         </Link>
-        <Link href="/city" className="flex min-h-13 items-center justify-between px-4 text-sm font-medium hover:bg-[var(--rs-surface-muted)]/50">
-          <span className="inline-flex items-center gap-2.5"><Building2 className="h-4 w-4 text-[var(--rs-orange)]" /> Bengaluru demo city scorecard</span>
+        <Link href="/city" className="rs-pressable flex min-h-13 items-center justify-between px-4 text-sm font-medium hover:bg-[var(--rs-surface-muted)]/50">
+          <span className="inline-flex items-center gap-2.5"><Building2 className="h-4 w-4 text-[var(--rs-orange-ink)]" /> Bengaluru demo city scorecard</span>
           <ChevronRight className="h-4 w-4 text-[var(--rs-text-muted)]" />
         </Link>
-        <Link href="/helmet" className="flex min-h-13 items-center justify-between px-4 text-sm font-medium hover:bg-[var(--rs-surface-muted)]/50">
-          <span className="inline-flex items-center gap-2.5"><Shield className="h-4 w-4 text-[var(--rs-orange)]" /> Helmet module overview</span>
+        <Link href="/helmet" className="rs-pressable flex min-h-13 items-center justify-between px-4 text-sm font-medium hover:bg-[var(--rs-surface-muted)]/50">
+          <span className="inline-flex items-center gap-2.5"><Shield className="h-4 w-4 text-[var(--rs-orange-ink)]" /> Helmet module overview</span>
           <ChevronRight className="h-4 w-4 text-[var(--rs-text-muted)]" />
         </Link>
         {data?.hasOfficerRole && (
-          <Link href="/gov" className="flex min-h-13 items-center justify-between px-4 text-sm font-semibold text-[var(--rs-orange)] hover:bg-[var(--rs-surface-muted)]/50">
+          <Link href="/gov" className="rs-pressable flex min-h-13 items-center justify-between px-4 text-sm font-semibold text-[var(--rs-orange-ink)] hover:bg-[var(--rs-surface-muted)]/50">
             <span>Switch to City Officer Portal</span>
             <ChevronRight className="h-4 w-4" />
           </Link>
@@ -115,7 +115,7 @@ export default function MePage() {
       <button
         type="button"
         onClick={signOut}
-        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[var(--rs-border)] bg-[var(--rs-surface)] text-sm font-semibold text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-950/40"
+        className="rs-pressable flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-[var(--rs-border)] bg-[var(--rs-surface)] text-sm font-semibold text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-950/40"
       >
         <LogOut className="h-4 w-4" /> Sign out everywhere
       </button>
