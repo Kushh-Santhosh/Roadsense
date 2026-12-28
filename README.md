@@ -1,187 +1,99 @@
-# RoadSense — Road Safety Intelligence & Early Warning Platform
+# RoadSense
 
-> **"Know the road before it surprises you."**
+> **Know the road before it surprises you.**
 
----
+A community road-hazard reporting and early-warning platform for Bengaluru two-wheeler riders, car drivers, and city road engineers. Built for the **T-Hub / MBRDI Climate Tech Student Launchpad** (Road Safety and Human-Centric Mobility, Road Conditions & Street Hazards).
 
-### Challenge Alignment
-* **Launchpad:** T-Hub Climate Tech Launchpad & MBRDI Mobility Challenge
-* **Sub-Domain:** Road Safety and Human Centric Mobility
-* **Sub-Category:** Road Conditions & Street Hazards
-* **Target Persona:** Daily Two-Wheeler Commuters & Urban Delivery Riders
-* **Official HMW:** *"How might we help riders anticipate and safely navigate unexpected road hazards?"*
+Core journey: **REPORT → VERIFY → WARN → ASSIGN → FIX → CONFIRM**.
 
 ---
 
-## 1. Product Overview
+## Honest Status Table
 
-**RoadSense** is a community-driven road hazard intelligence and early-warning platform designed specifically for daily motorcycle and scooter commuters in dense urban regions like Bengaluru.
-
-Unexpected road defects—including deep rim-bending potholes, open stormwater drains, damaged manholes, collapsed road shoulders, and **monsoon waterlogged streets concealing submerged craters**—force two-wheeler riders into sudden braking or involuntary swerving into adjacent traffic lanes.
-
-RoadSense provides collective road foresight: combining smartphone GPS, motion sensor bump telemetry, RDD2022 distress morphology classification, an evidence-backed 8-stage trust lifecycle, and ahead-of-time spoken audio alerts so commuters can keep **their eyes on the road and hands on the handlebars**.
-
----
-
-## 2. Real-World Bengaluru Problem & Waterlogged Roads
-
-Bengaluru two-wheeler commuters face unique road hazards that RoadSense directly addresses:
-
-1. **Waterlogged Roads & Hidden Surface Hazards:** Stagnant monsoon rainwater conceals pavement depth and condition. A puddle may cover a shallow depression, a deep crater, a dislodged manhole, or an eroded curb edge.
-   * **Honest Representation of Uncertainty:** RoadSense never presumes a pothole exists under every puddle.
-   * **Dedicated Category:** `WATERLOGGED_ROAD` with optional label `POTENTIALLY_HIDDEN_SURFACE_HAZARD`.
-   * **Calm Audio Warning:** *"Waterlogged road ahead. Road surface may be uneven. Proceed cautiously."*
-   * **Accelerated Freshness Window:** Waterlogged conditions expire after **24 hours** without fresh confirmation, transitioning to `STALE_NEEDS_RECONFIRMATION`. Structural defects remain active for 7 days before requiring reconfirmation.
-2. **Severe Rim Traps:** Striking an unseen 4-inch asphalt cavity at 40 km/h causes front-wheel rim deformation and loss of steering control.
-3. **Involuntary Swerving:** Dodging road defects at the last second forces riders into the path of larger vehicles.
-4. **Zero Distraction Commitment:** Commuters cannot safely operate a screen while riding. Reporting is permitted only when stationary.
+| Capability | Status | Notes |
+|---|---|---|
+| Website & installable app (PWA) | **Works today** | Next.js 16 + Serwist service worker + manifest & icons generated from the original RoadSense vector mark. |
+| Free OpenStreetMap maps, search & routing | **Works today** | MapLibre GL JS + OpenFreeMap vector tiles (light & dark), Photon + Nominatim geocoding, OSRM routing with alternatives — all behind `src/lib/geo/`. Zero paid keys. Public OSRM server is for demos only. |
+| Sign-in first & role gates | **Works today** | Email 6-digit OTP + Google OAuth button (activates once OAuth creds are added) + invite-only officer portal with mandatory TOTP MFA + `/demo` switcher (disabled in production). |
+| Stationary 3-tap reporting & offline queue | **Works today** | Moving guard (>10 km/h) with passenger/pedestrian override, client-side resize (≤1600px) & EXIF stripping, IndexedDB offline queue, PostGIS duplicate merge (25 m / 40 m waterlogging). |
+| Ride Mode & voice/vibration warnings | **Works today** | Heading-up 3D-tilted map, pure unit-tested warning engine, EN & Kannada (`kn-IN` fallback) speech + chime, vibration, Simulate ride (1x/2x/5x), post-ride bump summary. Web apps require the screen kept on. |
+| Car speakers audio alerts | **Works today** | Plays through any car Bluetooth audio paired with the phone. No Android Auto / CarPlay integration claimed. |
+| Clip-on helmet module (BLE + firmware) | **Prototype** | Full BLE protocol v1 (`docs/HELMET-PROTOCOL.md`), Web Bluetooth client (Chrome/Edge on Android/desktop; unsupported on iOS Safari), on-screen Virtual Helmet Simulator, and ESP32-C3 Arduino sketch (`hardware/helmet-module/`). **UNTESTED: no physical hardware built or road-tested yet.** |
+| Government portal & city scorecard | **Demo workspace** | Ward-scoped Postgres RLS, 5 Greater Bengaluru Authority corporations, 12 demo wards with approximate polygons, 70 seeded hazards, 25 work orders (all `is_demo = true`). **Not an official government integration.** |
+| AI road-damage detection (RoadScan) | **Removed** | The old illustrative RoadScan page was removed. RoadSense makes zero fake AI claims. |
+| Background GPS & iOS helmet BLE | **Future** | Planned via a Capacitor native wrapper sharing `src/lib/device/`. |
 
 ---
 
-## 3. Passive Warning Philosophy: "Eyes on the Road"
+## Tech Stack
 
-### How Passive Ride Mode Works (`/app/ride`)
-1. **Ahead-of-Time Voice Warnings (Web Speech API):** Spoken announcements (e.g. *"Waterlogged road ahead"*, *"Pothole reported ahead"*) alert riders 150m in advance.
-2. **Haptic Vibration Feedback (Navigator Vibration API):** Vibration pulse sequences alert the rider through the smartphone handlebar mount.
-3. **Session Deduplication:** Warnings are announced **only once per hazard ID per ride session**, preventing repetitive alert spam.
-4. **High-Contrast Cockpit:** The active riding screen displays only essential information ("EYES ON THE ROAD", cruising speed, latest alert banner, and a large "END RIDE" button).
-5. **No Moving Interactions:** Bump candidates detected by the accelerometer are stored as `SENSOR_CANDIDATE` and presented for optional confirmation **strictly after the rider has come to a complete stop and ended the ride**.
-
----
-
-## 4. Evidence-Backed Hazard Trust Lifecycle
-
-RoadSense tracks hazards through an 8-stage verification lifecycle with transparent evidence weighting:
-
-* `NEWLY_REPORTED`: Initial stationary rider report logged with GPS coordinates.
-* `UNDER_REVIEW`: Triaged by community or operations queue.
-* `COMMUNITY_CORROBORATED`: Confirmed by independent commuter votes on the Live Map.
-* `RECENTLY_CONFIRMED`: Fresh rider signal received within the active freshness window.
-* `DISPUTED`: Conflicting commuter votes recorded.
-* `STALE_NEEDS_RECONFIRMATION`: Exceeded confirmation interval (24h for waterlogged, 7d for potholes). **Preserved with full history — never assumed safe or resolved automatically.**
-* `RESOLUTION_SUBMITTED`: Municipal work order completed with contractor repair notes.
-* `CONFIRMED_RESOLVED`: Commuter verification confirms repair is durable and road is level.
+- **App:** Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS v4, `next-intl` (English & ಕನ್ನಡ), `next-themes` (light/dark/system), Serwist PWA
+- **Maps & Geo:** MapLibre GL JS (`react-map-gl/maplibre`), OpenFreeMap vector tiles, Photon / Nominatim geocoding, OSRM routing — abstracted under `src/lib/geo/` with a Google Maps stub in `src/lib/geo/providers/google/`
+- **Backend:** Supabase (PostgreSQL 15 + PostGIS, Auth + TOTP MFA, Storage, strict Row Level Security on every table, `pg_cron` freshness & SLA jobs, Realtime)
+- **Hardware / Audio:** Web Bluetooth API, Web Speech API (`en-IN` / `kn-IN`), Web Audio API, `hardware/helmet-module/` ESP32-C3 + DRV2605L sketch
+- **Testing:** Vitest (unit), Postgres SQL RLS/RPC test suite, Playwright + `@axe-core/playwright` (phone, tablet portrait, tablet landscape, desktop)
 
 ---
 
-## 5. Honest Technical Status & Disclaimers
+## Local Development Setup
 
-### Road Photo Inspection (`/app/roadscan`)
-* **Status:** Illustrative classification — actual model inference not connected.
-* **Distress Samples:** The benchmark SVG assets in `public/samples/` are illustrative vector diagrams demonstrating the international RDD2022 taxonomy classes (D40 Pothole, D20 Alligator Cracks, D00 Longitudinal Cracks, D10 Transverse Cracks). They are not road photographs.
-* **Heuristic Processing:** Client-side luminance and gradient calculations execute locally with measured elapsed execution time (no fabricated sleep delays or artificial confidence percentages).
-* **Human-in-the-Loop:** User review and confirmation is mandatory before attaching distress tags to a report.
+### Prerequisites
+- Node.js LTS & npm
+- Docker Desktop (for local Supabase)
+- Supabase CLI (`brew install supabase/tap/supabase`)
 
-### RoadSense Operations (`/admin/*`)
-* **Status:** Demonstration workspace — no official BBMP integration.
-* Provides a mock municipal operations interface for incident triage, duplicate report clustering, work order tracking, and dataset export.
-
----
-
-## 6. Exact Route Inventory
-
-### Public Marketing Routes
-* `/` — Product Landing Page with embedded working Bengaluru Leaflet map.
-* `/about` — Hackathon problem statement alignment and mission.
-* `/how-it-works` — 4-stage lifecycle: Detect ➔ Verify ➔ Warn ➔ Resolve.
-* `/safety` — Stationary-first reporting policy and zero-distraction riding rules.
-* `/login` — Sign in and demo role selection.
-* `/signup` — Commuter network registration.
-
-### Rider Application Shell
-* `/app` — Rider Dashboard with active region telemetry and nearby hazard map.
-* `/app/map` — Full-page Live Road Hazard Map with unclashed controls and incident sheet.
-* `/app/report` — Stationary 5-step hazard reporting form with photo upload and GPS.
-* `/app/roadscan` — RDD2022 Road Photo Inspection workbench.
-* `/app/ride` — Passive Ride Mode with audio alerts and post-ride candidate review.
-* `/app/routes` — Corridor hazard anticipation along commuter transit paths.
-* `/app/alerts` — Real-time notification and hazard alert history.
-* `/app/my-reports` — Commuter contribution record and repair tracking.
-* `/app/profile` — Rider profile and demonstration account switcher.
-* `/app/settings` — Notification preferences and lookahead distance settings.
-
-### Authority Operations Workspace
-* `/admin` — Operations overview and active hazard triage KPIs.
-* `/admin/map` — Municipal Geographic Intelligence heatmap.
-* `/admin/reports` — Verification queue and bulk duplicate report merging.
-* `/admin/hazards/:id` — Hazard inspection worksheet and contractor repair sign-off.
-* `/admin/analytics` — Ward condition breakdown and CSV dataset export.
-* `/admin/automation` — n8n workflow management and on-demand freshness cron execution.
-* `/admin/users` — Contributor roster and authority roles.
-* `/admin/settings` — Dispatch thresholds and municipal SLA configuration.
-
----
-
-## 7. Repeatable Automated Testing & Browser Verification
-
-The project includes a comprehensive, multi-suite Chrome end-to-end testing infrastructure powered by `puppeteer-core`. Chrome is auto-discovered via `CHROME_PATH` or standard OS binaries on macOS, Linux, and Windows. If the Vite development server is not already running, the test runner starts it automatically and cleanly shuts down only runner-spawned instances upon test completion.
+### Run locally
 
 ```bash
-# Run the complete Master QA Suite (all 5 test suites in sequence)
-npm test
-# or: npm run test:all
-
-# Individual Focused Test Suites:
-
-# 1. 24-Route Inventory Audit (checks HTTP 200, route stability, headings, 0 console errors)
-npm run test:routes
-
-# 2. Comprehensive Interaction & Controls Audit (enumerates 842 controls, checks accessibility, exercises 14 active actions)
-npm run test:interactions
-
-# 3. End-to-End User Journey & Multi-Destination Persistence (Rider 1 report -> destinations -> Rider 2 confirmation -> Authority resolution)
-npm run test:journey
-
-# 4. Deep Map Functional & Stability Audit (all 6 Leaflet map instances: container, tiles, popups, zoom, pan, resize, navigate-return)
-npm run test:maps
-
-# 5. Multi-Viewport & Responsive Layout QA (audits 1440x900, 1280x800, 768x1024, 390x844, 375x812 with screenshots)
-npm run test:viewports
-
-# 6. Fast Smoke Test (quick 5-step user flow verification)
-npm run test:smoke
-
-# 7. Production Build Check (TypeScript strict compilation + Vite bundling)
-npm run build
-```
-
-### Machine-Readable Test Artifacts
-- `test-results/route-inventory.json`: Route audit records, durations, response codes, headings, and console status.
-- `test-results/interaction-coverage.json`: Control inventory of buttons, links, inputs, accessible names, and exercised actions.
-- Artifacts screenshot directory: High-resolution PNG captures across desktop and mobile viewports.
-
----
-
-## 8. n8n Automation Workflows
-
-Pre-configured workflow JSON files are committed in `n8n/workflows/`:
-1. `roadsense_new_hazard_report_processor.json`: Ingests citizen reports, runs duplicate clustering, and dispatches high-risk alerts.
-2. `roadsense_hazard_freshness_reconfirmation.json`: Scheduled 2:00 AM cron evaluating hazard age and flagging stale records.
-3. `roadsense_resolution_followup.json`: Municipal repair follow-up workflow.
-
-To stream to a live instance, set `VITE_N8N_WEBHOOK_URL` in `.env`. When unset, all workflow actions run seamlessly in local browser simulation mode.
-
----
-
-## 9. Local Development Setup
-
-```bash
-# Clone the repository
-git clone https://github.com/Kushh-Santhosh/Roadsense.git
-cd Roadsense
-
-# Install dependencies
+# 1. Install dependencies
 npm install
 
-# Start Vite development server
-npm run dev
+# 2. Start local Supabase (Postgres + PostGIS + Auth + Storage + Mailpit)
+supabase start
 
-# Open in browser: http://localhost:5173/
+# 3. Copy local keys into .env.local (never commit .env.local)
+cp .env.example .env.local
+# Fill NEXT_PUBLIC_SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY from `supabase status`
+
+# 4. Seed demo users & local platform admin
+ADMIN_EMAIL="your-email@example.com" npm run seed:demo
+
+# 5. Start the dev server
+npm run dev
+```
+
+Open `http://127.0.0.1:3000`. Click **Try the demo** (or visit `/demo`) to switch between the fictional Demo Rider, Koramangala Ward Engineer, South Division Head, Bengaluru South Chief Engineer, Field Engineer, and Platform Admin accounts.
+
+See [docs/OWNER-SETUP.md](docs/OWNER-SETUP.md) for hosted Supabase, Google OAuth, and custom SMTP setup.
+
+---
+
+## Verification Commands
+
+```bash
+npm test                                    # Vitest unit tests (geo, routing, photo pipeline, warning engine, BLE protocol)
+npm run typecheck                           # TypeScript strict check
+npm run lint                                # ESLint (React 19 + Next.js rules)
+npm run build                               # Production build + Serwist service worker bundle
+npm run test:e2e                            # Playwright E2E, click audit, security & axe-core checks
+
+# Database RLS & RPC tests (requires running local Supabase container)
+docker exec -i supabase_db_roadsense psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < supabase/tests/rls_and_rpc.test.sql
 ```
 
 ---
 
-## License
+## Screenshots
 
-Developed as an innovative prototype for the T-Hub Climate Tech Launchpad & MBRDI Mobility Challenge.  
-Map cartography © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors under ODbL.
+Captured across phone (`390×844`), tablet portrait (`768×1024`), tablet landscape (`1024×1366`), and desktop (`1440×900`) in light and dark modes under `docs/screenshots/`:
+- Welcome & Auth: `docs/screenshots/phase-2b/`
+- Live Bengaluru Map (OpenFreeMap + custom SVG pins & clusters): `docs/screenshots/phase-3/`
+- Report Flow, Ride Mode (3D dark Indiranagar track), & Helmet Simulator: `docs/screenshots/phase-4-7/`
+- Government Portal & Demo City Scorecard: `docs/screenshots/phase-8-11/`
+
+---
+
+## License & Attribution
+
+Developed for the T-Hub Climate Tech Launchpad & MBRDI Mobility Challenge.  
+Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors · Vector tiles by [OpenFreeMap](https://openfreemap.org/).

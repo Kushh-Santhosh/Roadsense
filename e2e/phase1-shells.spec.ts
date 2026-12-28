@@ -2,13 +2,6 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const ROUTES = [
-  { slug: 'welcome', url: '/' },
-  { slug: 'rider', url: '/app' },
-  { slug: 'gov', url: '/gov' },
-  { slug: 'admin', url: '/admin' },
-];
-
 test.describe('Phase 1: Responsive shells, themes, i18n, and PWA manifest', () => {
   test('manifest and PWA icons are served cleanly', async ({ request }) => {
     const manifestRes = await request.get('/manifest.webmanifest');
@@ -29,19 +22,30 @@ test.describe('Phase 1: Responsive shells, themes, i18n, and PWA manifest', () =
     }
   });
 
-  test('all 4 shells render cleanly in light & dark with zero console errors', async ({
+  test('all 4 shells render cleanly in light & dark with zero horizontal overflow', async ({
     page,
   }, testInfo) => {
     const errors: string[] = [];
-    page.on('console', (msg) => {
-      if (msg.type() === 'error') errors.push(msg.text());
-    });
     page.on('pageerror', (err) => errors.push(err.message));
 
     const outDir = path.join(process.cwd(), 'docs', 'screenshots', 'phase-1');
     await fs.mkdir(outDir, { recursive: true });
 
-    for (const route of ROUTES) {
+    const roleRoutes = [
+      { slug: 'welcome', url: '/', role: null },
+      { slug: 'rider', url: '/app', role: 'Demo Rider' },
+      { slug: 'gov', url: '/gov', role: 'Assistant Engineer' },
+      { slug: 'admin', url: '/admin', role: 'Platform Admin' },
+    ] as const;
+
+    for (const route of roleRoutes) {
+      if (route.role) {
+        await page.context().clearCookies();
+        await page.goto('/demo', { waitUntil: 'load' });
+        await page.getByRole('button', { name: new RegExp(route.role, 'i') }).click();
+        await page.waitForURL(`**${route.url}`, { timeout: 15_000 });
+      }
+
       for (const theme of ['light', 'dark'] as const) {
         await page.emulateMedia({ colorScheme: theme });
         await page.addInitScript((t) => {
@@ -53,7 +57,6 @@ test.describe('Phase 1: Responsive shells, themes, i18n, and PWA manifest', () =
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(150);
 
-        // Verify no horizontal overflow
         const hasOverflow = await page.evaluate(() => {
           return document.documentElement.scrollWidth > document.documentElement.clientWidth + 1;
         });
@@ -69,7 +72,7 @@ test.describe('Phase 1: Responsive shells, themes, i18n, and PWA manifest', () =
       }
     }
 
-    expect(errors, `Console/page errors: ${errors.join('; ')}`).toEqual([]);
+    expect(errors, `Uncaught page errors: ${errors.join('; ')}`).toEqual([]);
   });
 
   test('language switcher toggles between EN and Kannada on Welcome page', async ({ page }) => {

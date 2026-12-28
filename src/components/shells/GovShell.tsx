@@ -21,6 +21,7 @@ import { useTranslations } from 'next-intl';
 import { Logo } from '@/components/brand/Logo';
 import { ThemeToggle } from '@/components/shared/ThemeToggle';
 import { LocaleToggle } from '@/components/shared/LocaleToggle';
+import { GovCommandPalette } from '@/components/gov/GovCommandPalette';
 import { cn } from '@/lib/utils';
 
 export function GovShell({ children }: { children: React.ReactNode }) {
@@ -174,6 +175,7 @@ export function GovShell({ children }: { children: React.ReactNode }) {
 
         <main className="flex-1 min-w-0 p-4 lg:p-6">{children}</main>
       </div>
+      <GovCommandPalette />
     </div>
   );
 }

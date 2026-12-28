@@ -89,7 +89,7 @@ export function Logo({
         <div className="flex flex-col leading-none">
           <span
             className={cn(
-              'font-extrabold tracking-tight',
+              'rs-brand-wordmark font-extrabold tracking-tight',
               textSizes[size],
               theme === 'dark'
                 ? 'text-white'
