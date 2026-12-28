@@ -114,7 +114,7 @@ export default function MyReportsPage() {
     <div className="mx-auto max-w-3xl px-4 py-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">My reports</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">My reports</h1>
           <p className="text-sm text-[var(--rs-text-muted)]">
             Track each hazard from your submission through repair confirmation.
           </p>

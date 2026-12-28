@@ -47,7 +47,7 @@ export default function CityScorecardPage() {
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-6">
         <div className="space-y-1.5">
-          <h1 className="text-2xl font-bold tracking-tight">Bengaluru Demo City Scorecard</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">Bengaluru Demo City Scorecard</h1>
           <p className="text-sm text-[var(--rs-text-muted)]">
             Seeded demonstration wards across the five Greater Bengaluru Authority corporations.
             All statistics and boundaries below are approximate demo data.

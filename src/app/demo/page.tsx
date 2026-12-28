@@ -94,7 +94,7 @@ export default function DemoPage() {
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
         <div className="space-y-2 mb-6">
-          <h1 className="text-2xl font-bold tracking-tight">Try the RoadSense demo</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight">Try the RoadSense demo</h1>
           <p className="text-sm text-[var(--rs-text-muted)]">
             Choose a fictional demo account to inspect the rider experience or the ward-scoped city
             operations workspace. Disabled automatically in production.

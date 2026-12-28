@@ -66,7 +66,7 @@ export default function DevicesPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Helmet module &amp; car speakers</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight">Helmet &amp; car audio</h1>
         <p className="text-sm text-[var(--rs-text-muted)]">
           Pair our clip-on helmet prototype over Bluetooth LE, test alerts in the simulator, or
           check your car&apos;s Bluetooth audio.

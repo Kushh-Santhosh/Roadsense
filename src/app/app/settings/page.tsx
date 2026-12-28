@@ -73,7 +73,7 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-xl px-4 py-6 space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Settings &amp; privacy</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight">Settings &amp; privacy</h1>
         <p className="text-sm text-[var(--rs-text-muted)]">
           Control Ride Mode warnings, language, and your data.
         </p>
